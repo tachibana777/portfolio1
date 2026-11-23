@@ -154,7 +154,7 @@ export default function SocAnalystLabPage() {
             </h2>
             <div className="space-y-3.5 text-sm font-light leading-relaxed text-neutral-300 sm:text-base">
               <p>
-                This project involves building a virtualized Security Operations Center (SOC) lab to practice security monitoring, threat detection, log analysis, and incident investigation.
+                A virtualised Security Operations Center (SOC) lab for practising the core SOC skills: security monitoring, threat detection, log analysis and incident investigation.
               </p>
               <p>
                 The lab uses Kali Linux to generate controlled security-testing activity against an Ubuntu Server environment. Splunk Enterprise is deployed on Ubuntu Server to collect and analyze authentication and firewall logs, identify suspicious behavior, and support security event investigation.
@@ -469,7 +469,7 @@ export default function SocAnalystLabPage() {
               </h2>
             </div>
             <p className="text-sm font-light text-neutral-300 sm:text-base">
-              Developed custom SPL searches to extract fields and pinpoint activity that exceeds operational threat thresholds.
+              Custom SPL searches that extract the useful fields and surface any activity crossing the detection thresholds.
             </p>
 
             {/* Rule 7.1 */}
@@ -513,7 +513,7 @@ export default function SocAnalystLabPage() {
 
               <div className="mt-4 space-y-2 text-xs sm:text-sm font-light text-neutral-300">
                 <p><strong className="font-medium text-neutral-200">Detection logic:</strong> Search auth logs for <code className="text-emerald-400">Failed password</code>, extract IP and username via regex, bucket into 5-minute spans, and alert when failures per IP reach 3 or more.</p>
-                <p><strong className="font-medium text-neutral-200">Investigation value:</strong> Pinpoints targeted usernames and brute-force origin IPs to prioritize host containment and account lockout analysis.</p>
+                <p><strong className="font-medium text-neutral-200">Investigation value:</strong> Shows which usernames were targeted and which IPs drove the brute force, so host containment and account-lockout checks can be prioritised.</p>
               </div>
             </div>
 
@@ -561,7 +561,7 @@ export default function SocAnalystLabPage() {
 
               <div className="mt-4 space-y-2 text-xs sm:text-sm font-light text-neutral-300">
                 <p><strong className="font-medium text-neutral-200">Detection logic:</strong> Search UFW blocked events, extract SRC, DST, and DPT, aggregate over 1-minute time windows, and flag sources contacting 4 or more distinct ports.</p>
-                <p><strong className="font-medium text-neutral-200">Investigation value:</strong> Rapidly detects hostile reconnaissance sweeps and vulnerability discovery attempts before an adversary finds exposed services.</p>
+                <p><strong className="font-medium text-neutral-200">Investigation value:</strong> Catches reconnaissance sweeps early, before an attacker maps out the exposed services.</p>
               </div>
             </div>
           </section>
@@ -575,7 +575,7 @@ export default function SocAnalystLabPage() {
               </h2>
             </div>
             <p className="text-sm font-light text-neutral-300 sm:text-base">
-              Created a central Splunk dashboard named <strong className="font-semibold text-neutral-100">SOC Lab - Security Overview</strong> to consolidate telemetry into actionable visual cards and time-series charts.
+              A single Splunk dashboard, <strong className="font-semibold text-neutral-100">SOC Lab - Security Overview</strong>, that pulls the telemetry together into clear metric cards and time-series charts.
             </p>
 
             {/* Dashboard Screenshot */}
@@ -618,7 +618,7 @@ export default function SocAnalystLabPage() {
               </h2>
             </div>
             <p className="text-sm font-light text-neutral-300 sm:text-base">
-              Configured automated Splunk alert rules scheduled via cron to proactively flag high-severity activity without requiring manual query execution.
+              Splunk alert rules scheduled with cron that flag high-severity activity automatically, so nobody has to run the searches by hand.
             </p>
 
             {/* Alert Screenshot */}

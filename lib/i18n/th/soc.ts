@@ -125,6 +125,14 @@ const soc: Dict = {
   en5ohz: "Splunk search ที่ดึง event failed password และ user เป้าหมาย",
   mc9ys8: "Splunk search ที่ติดตามผล authentication (SUCCESS และ FAILURE) แยกตาม source IP",
   "1lgglul": "แผงตั้งค่า Splunk Alerts",
+  // --- polish pass (23 Nov 2026) ---
+  "1orstc2": "SOC (Security Operations Center) จำลองสำหรับฝึกทักษะหลักของงาน SOC: การเฝ้าระวังความปลอดภัย, การตรวจจับภัยคุกคาม, การวิเคราะห์ log และการสืบสวนเหตุการณ์",
+  "1kuafhi": "SPL search ที่เขียนเองเพื่อดึง field ที่จำเป็นออกมา และเผยกิจกรรมที่เกิน threshold การตรวจจับ",
+  "1xm0mdk": "<0>ประโยชน์ต่อการ investigate:</0> บอกว่า username ใดถูกเป็นเป้าหมายและ IP ใดเป็นต้นทางของ brute force เพื่อจัดลำดับความสำคัญของการ contain host และการตรวจ lock account",
+  "sb9j0p": "<0>ประโยชน์ต่อการ investigate:</0> จับการ sweep แบบ reconnaissance ได้ตั้งแต่เนิ่น ๆ ก่อนที่ attacker จะรู้ว่า service ใดเปิดอยู่",
+  "4uuj9i": "Splunk dashboard เดียวชื่อ <0>SOC Lab - Security Overview</0> ที่รวม telemetry ไว้เป็น metric card ที่อ่านง่ายและกราฟ time-series",
+  "1t7jaif": "Splunk alert rule ที่ตั้งเวลาด้วย cron เพื่อ flag กิจกรรมความรุนแรงสูงโดยอัตโนมัติ จึงไม่ต้องรัน search เอง",
+
 };
 
 export default soc;
