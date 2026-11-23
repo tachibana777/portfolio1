@@ -33,6 +33,8 @@ const rules = [
   ["100521", "The same, when the IP is in the MISP list", "15", "T1110"],
   ["100530", "An event toward a listed IP within 10 minutes of a program run from a temp folder", "15", "T1071"],
   ["100540", "A program run from a temp folder within 10 minutes of a DNS query for a listed domain", "14", "T1204"],
+  ["100720", "New account created, then added to Administrators within 3 minutes (Windows)", "13", "T1136.001 / T1098"],
+  ["100721", "Hands-on-keyboard recon within 5 minutes of a brute-force burst (Windows)", "13", "T1110 / T1087"],
 ];
 
 const blocks = [
@@ -99,7 +101,7 @@ export default function WazuhXdrLabPage() {
             </div>
             <h1 className="text-3xl font-bold tracking-tight text-neutral-100 sm:text-4xl md:text-5xl">Wazuh XDR Lab</h1>
             <p className="text-lg font-light text-neutral-300 sm:text-xl">Six rules that link network, endpoint and login signals so one alert tells one stage of an attack</p>
-            <div className="flex flex-wrap gap-2 pt-1">{["Wazuh 4.14.9", "Suricata 8.0.8", "auditd", "journald", "Kali Linux", "MITRE ATT&CK"].map((tech) => <span key={tech} className="rounded-lg border border-neutral-800 bg-panel px-2.5 py-1 text-xs font-medium text-neutral-200">{tech}</span>)}</div>
+            <div className="flex flex-wrap gap-2 pt-1">{["Wazuh 4.14.9", "Suricata 8.0.8", "auditd", "journald", "Kali Linux", "MITRE ATT&CK", "Sysmon", "Windows Server 2022"].map((tech) => <span key={tech} className="rounded-lg border border-neutral-800 bg-panel px-2.5 py-1 text-xs font-medium text-neutral-200">{tech}</span>)}</div>
           </header>
 
           <div className="grid grid-cols-1 gap-3 rounded-2xl border border-dashed border-neutral-800 bg-panel p-3 sm:grid-cols-2 md:grid-cols-4">{[{ label: "MISP", value: "IOC source", ip: ".142" }, { label: "Wazuh Manager", value: "Correlation rules", ip: ".144" }, { label: "Endpoint", value: "Agent, Suricata, auditd", ip: ".143" }, { label: "Kali Linux", value: "Simulated attacker", ip: ".145" }].map(({ label, value, ip }) => <div key={label} className="flex flex-col gap-2 rounded-xl border border-neutral-800/80 bg-neutral-900/30 p-4"><div className="flex items-center justify-between gap-2"><span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500">{label}</span><span data-no-i18n className="rounded-md border border-neutral-800 px-1.5 py-0.5 font-mono text-[11px] text-sky-300">{ip}</span></div><p className="text-sm font-medium leading-snug text-neutral-200">{value}</p></div>)}</div>
@@ -130,7 +132,7 @@ export default function WazuhXdrLabPage() {
             <h2 className="text-2xl font-semibold text-neutral-100 sm:text-3xl">1. Project Overview</h2>
             <div className="space-y-3.5 text-sm font-light leading-relaxed text-neutral-300 sm:text-base">
               <p>A single alert says that one thing happened: &quot;a program ran from /tmp&quot;. A <strong className="font-semibold text-neutral-100">correlation</strong> says that several things happened in a meaningful order: &quot;a listed domain was queried, then a program ran from /tmp&quot;. That is much stronger evidence, and it is the core idea of XDR in this lab.</p>
-              <p>This part adds the outbound rule 100110 and six correlation rules (100500, 100510, 100520, 100521, 100530, 100540; rule 100521 is the child rule added to close a gap that the final exercise exposed; see the timeline in section 7). It is an XDR-style pipeline, not a commercial XDR: one Manager, one endpoint, Linux only, correlation by host and time (not by process).</p>
+              <p>This part adds the outbound rule 100110 and six correlation rules (100500, 100510, 100520, 100521, 100530, 100540; rule 100521 is the child rule added to close a gap that the final exercise exposed; see the timeline in section 7). It is an XDR-style pipeline, not a commercial XDR: one Manager, one Linux and one Windows endpoint, correlation by host and time (not by process).</p>
             </div>
           </section>
 
@@ -249,7 +251,24 @@ export default function WazuhXdrLabPage() {
             <p className="flex items-start gap-2 text-sm font-light leading-relaxed text-neutral-300"><Globe2 size={16} className="mt-0.5 shrink-0 text-sky-400" />The opened 100530 alert shows <code className={code}>data.event_type</code> ssh, 192.168.136.143:50458 to 192.168.136.145:22, which is the test script&apos;s own connection to Kali.</p>
           </section>
 
-          <section className="rounded-2xl border border-amber-900/50 bg-amber-950/20 p-5"><h2 className="flex items-center gap-2 text-xl font-semibold text-neutral-100"><AlertTriangle size={18} className="text-amber-400" /> Scope &amp; Limitations</h2><ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-neutral-300"><li>This is an XDR-style pipeline, not a commercial XDR: one Manager, one endpoint, Linux only.</li><li>Correlation between auditd and Suricata is by host and time, not by process, so it does not prove the same program did both.</li><li>Rule 100110 matches the destination of any Suricata event: a DHCP reply from the gateway to Kali raised 100530. Alert order is also not event order, because sources are processed at different speeds.</li><li>Rule 100530 appeared five times after the script had finished; only one was opened, and the causes of the other four were not checked.</li><li>Persistence correlation (100510) cannot be tested in logtest because it comes from file monitoring, not a log line.</li></ul></section>
+          <section className="space-y-4">
+            <h2 className="text-2xl font-semibold text-neutral-100 sm:text-3xl">10. Why correlation matters: the noise problem</h2>
+            <p className="text-sm font-light leading-relaxed text-neutral-300 sm:text-base">In one ordinary 24-hour window with two agents, Wazuh stored <strong className="font-semibold text-neutral-100">2,529 events</strong>, most of them level 3 (Suricata stream notices, Sysmon process events). Filtering to level 12 and above left <strong className="font-semibold text-neutral-100">37 alerts, about 1.5%</strong>. Correlation rules go one step further: instead of dozens of failed SSH logins followed by a success, the analyst sees one level-15 alert that already tells the story. Over 30 days the lab produced 7 such alerts, 100521 six times and 100520 once.</p>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950"><ZoomImage src="/events/xdr-07-noise-all-events-24h.png" alt="24 hours with two agents: 2,529 events, mostly level 3" width={1440} height={700} className="h-auto w-full object-contain" /></div>
+              <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950"><ZoomImage src="/events/xdr-08-noise-level12-24h.png" alt="The same 24 hours filtered to level 12 and above: 37 alerts, about 1.5 percent" width={1440} height={700} className="h-auto w-full object-contain" /></div>
+            </div>
+            <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950"><ZoomImage src="/events/xdr-05-correlation-level15-30d.png" alt="Level-15 correlations over 30 days: rule 100521 six times and rule 100520 once" width={1919} height={700} className="h-auto w-full object-cover" /></div>
+          </section>
+
+          <section className="space-y-4">
+            <h2 className="text-2xl font-semibold text-neutral-100 sm:text-3xl">11. The attacker timeline</h2>
+            <p className="text-sm font-light leading-relaxed text-neutral-300 sm:text-base">Pivoting on the attacker address shows the whole history in one view: 1,342 events over 30 days, from MISP matches (100100) to SSH failures (5710, 5551). One lesson: Suricata names the field <code className={code}>data.src_ip</code>, while sshd decoders use <code className={code}>data.srcip</code>. A query on only one of them returned 0 hits, so the pivot has to use both.</p>
+            <div className="overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 p-3 font-mono text-xs text-emerald-400"><pre>{`data.srcip:192.168.136.145 or data.src_ip:192.168.136.145`}</pre></div>
+            <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950"><ZoomImage src="/events/xdr-06-attacker-timeline-145.png" alt="Every event from 192.168.136.145 over 30 days: 1,342 hits, queried on both srcip and src_ip" width={1919} height={700} className="h-auto w-full object-cover" /></div>
+          </section>
+
+          <section className="rounded-2xl border border-amber-900/50 bg-amber-950/20 p-5"><h2 className="flex items-center gap-2 text-xl font-semibold text-neutral-100"><AlertTriangle size={18} className="text-amber-400" /> Scope &amp; Limitations</h2><ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-neutral-300"><li>This is an XDR-style pipeline, not a commercial XDR: one Manager, one Linux and one Windows endpoint.</li><li>A Windows endpoint (agent 002) was added on 17 November 2026; Windows correlation rules 100720 and 100721 cover a new account added to Administrators and hands-on-keyboard recon after a brute-force burst.</li><li>Correlation between auditd and Suricata is by host and time, not by process, so it does not prove the same program did both.</li><li>Rule 100110 matches the destination of any Suricata event: a DHCP reply from the gateway to Kali raised 100530. Alert order is also not event order, because sources are processed at different speeds.</li><li>Rule 100530 appeared five times after the script had finished; only one was opened, and the causes of the other four were not checked.</li><li>Persistence correlation (100510) cannot be tested in logtest because it comes from file monitoring, not a log line.</li></ul></section>
 
           <div className="flex items-center justify-between border-t border-neutral-800/80 pt-6"><Link href="/projects" className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-neutral-400 transition hover:text-white"><ChevronLeft size={14} /> All Projects</Link><Link href="/" className="text-xs font-mono uppercase tracking-widest text-neutral-400 transition hover:text-white">Home</Link></div>
         </div>

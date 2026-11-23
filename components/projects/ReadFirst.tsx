@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ZoomImage } from "@/components/ui/ZoomImage";
+import { LangImage } from "@/components/ui/LangImage";
 
 type Props = {
   part: string;
   intro: [string, ReactNode][];
-  image?: { src: string; alt: string; width: number; height: number };
+  image?: { src: string; alt: string; width: number; height: number; srcTh?: string };
   afterImage: [string, ReactNode][];
   checklist: string[];
   learn: ReactNode;
@@ -23,7 +24,9 @@ export function ReadFirst({ part, intro, image, afterImage, checklist, learn, li
       </div>
       {image && (
         <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950">
-          <ZoomImage src={image.src} alt={image.alt} width={image.width} height={image.height} className="h-auto w-full object-contain" />
+          {image.srcTh
+            ? <LangImage srcEn={image.src} srcTh={image.srcTh} alt={image.alt} width={image.width} height={image.height} className="h-auto w-full object-contain" />
+            : <ZoomImage src={image.src} alt={image.alt} width={image.width} height={image.height} className="h-auto w-full object-contain" />}
         </div>
       )}
       <div className="space-y-3 text-sm font-light leading-relaxed text-neutral-300 sm:text-base">
@@ -47,6 +50,7 @@ const links = [
   ["/projects/wazuh-edr-lab", "EDR"],
   ["/projects/wazuh-xdr-lab", "XDR"],
   ["/projects/wazuh-soar-lab", "SOAR"],
+  ["/projects/soc-lab-capstone", "Capstone"],
 ] as const;
 
 export function SeriesNav({ current }: { current?: string }) {

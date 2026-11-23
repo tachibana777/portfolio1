@@ -1,0 +1,43 @@
+import type { Dict } from "../core";
+
+// SOC Lab capstone page.
+const capstone: Dict = {
+  "1tuzosx": "Lab การตรวจจับและตอบสนองที่ขับเคลื่อนด้วย Threat Intelligence",
+  "qq9yy9": "SOC ขนาดเล็กที่สร้างจากเครื่องมือ open-source ล้วน: Wazuh (SIEM / correlation แบบ XDR-style), MISP (threat intelligence) และ Shuffle (SOAR) ปกป้อง host Linux หนึ่งและ Windows หนึ่งเครื่อง โดยมีคนคอยอนุมัติการกระทำที่เสี่ยงผ่าน Telegram",
+  "akrrhr": "SOC lab 6 เครื่อง: MISP ป้อนข้อมูลให้ Wazuh, endpoint สองเครื่องส่ง log เข้ามา และ Shuffle ถามคนผ่าน Telegram",
+  "1jaqz8z": "ปัญหา",
+  "1d96zbq": "องค์กรส่วนใหญ่มี log อยู่แล้ว: การ login, firewall, Windows event แต่ log กระจายอยู่คนละเครื่องและไม่มีใครเชื่อมเข้าด้วยกัน การโจมตีจึงถูกพบช้า, event เล็ก ๆ ไม่เคยถูกเชื่อมโยงเข้ากับผู้โจมตีคนเดียว, ไม่มีใครบอกได้ว่า IP หนึ่งอันตรายจริงไหม และหลักฐานสูญหายเมื่อมีคนลบมัลแวร์ก่อน ใน lab นี้ กิจกรรมปกติ 24 ชั่วโมงสร้าง 2,529 event แต่มีเพียง 37 รายการที่สำคัญ",
+  "11zqgrs": "แนวทาง: สี่ชั้น (layer)",
+  "1csm4d2": "ชั้น (Layer)",
+  "1m5xsdj": "เครื่องมือ",
+  "ijqa2k": "หน้าที่",
+  "1t0ed2o": "Threat intelligence",
+  "1bpzpyz": "Wazuh Manager, Indexer และ Dashboard",
+  "1glajj4": "Wazuh agent และ rule ของผมเอง",
+  "ssypeq": "Shuffle และ Telegram",
+  "12q6aat": "IP, domain และ file hash ที่รู้ว่าอันตราย ส่งเข้า Wazuh ทุก 6 ชั่วโมง",
+  "hfxfh2": "ที่เดียวสำหรับค้นหาทุก log",
+  "5p0mar": "เฝ้าดูแต่ละ host เชื่อม event จาก source เดียวกันภายใน 10 นาที",
+  "1fbx0y9": "ทำงานอัตโนมัติเมื่อ MISP ยืนยัน; ถามคนเมื่อไม่ยืนยัน",
+  "1f366sf": "<0>หลักการคร่าว ๆ:</0> ระบบจะทำงานเองเฉพาะเมื่อมีหลักฐาน (IP ที่ MISP ยืนยัน) อะไรที่ไม่แน่ใจจะส่งให้คน และจะเก็บหลักฐานก่อนลบทุกครั้งเสมอ",
+  "1ekot85": "ผลลัพธ์ (17 ถึง 22 พฤศจิกายน 2026)",
+  "1tf56iy": "ผ่าน 19 จาก 20 กรณีทดสอบ ที่เหลือคือการทดสอบขั้นอนุมัติของ Shuffle ซ้ำ",
+  "1eaagrv": "การโจมตี 6 ขั้นจาก Kali ถูกเชื่อมเป็น alert ระดับ 15 ภายในประมาณ 8 นาที",
+  "vu6bta": "จาก alert ถึงการ block ที่ firewall ใช้เวลาประมาณ 1 วินาที และ block ปลดตัวเองหลัง 60 วินาที",
+  "1og58ph": "ไฟล์มัลแวร์ (EICAR) ถูก zip ส่งไปที่ evidence store ด้วย key ที่จำกัดสิทธิ์ และตรวจ hash ก่อนลบไฟล์ต้นฉบับ",
+  "hgmwo1": "การตรวจจับบน Windows ทำงานเหมือน Linux: การทดสอบ encoded PowerShell ทำให้เกิด rule 100700 ภายในไม่กี่วินาที",
+  "1i0c6ie": "ทุกการกระทำของ SOAR ตรวจสอบย้อนหลังได้: 71 event ในช่วง 30 วัน",
+  "1qjn4zg": "ผลลัพธ์ agent_control: agent Linux และ agent Windows ต่าง Active",
+  "zdwg9d": "correlation ระดับ 15 ในช่วง 30 วัน",
+  "8j5f9y": "Kali ping: สูญเสีย 100 เปอร์เซ็นต์ขณะถูก block แล้วตอบกลับหลังปลด block 60 วินาที",
+  "wyloaj": "การ์ดอนุมัติ Telegram พร้อมปุ่ม Approve และ Reject",
+  "1u8748b": "สิ่งที่ได้เรียนรู้",
+  "rsqrpj": "config ไว้ไม่เหมือนกับทำงานได้จริง community rule ระดับ 15 ทำงาน 29 ครั้ง เป็น false positive ทั้งหมด การ block ที่ทริกจาก ping มาช้าเพราะ Suricata flow timeout script sync เคยเขียนทับ indicator 1,000 รายการด้วยรายการเดียว และ lock file ที่ค้างทำให้ Manager ค้าง ทุกอย่างเจอได้จากการตรวจ output จริงเท่านั้น",
+  "198rzwu": "ข้อจำกัดและขั้นถัดไป",
+  "ypla7w": "เครือข่าย lab แบบปิด, endpoint หนึ่งเครื่องต่อหนึ่ง OS, list IP ที่สุ่มมา และ webhook แบบ plain-HTTP ขั้นถัดไป: TheHive สำหรับ case management, ส่ง IOC ที่ยืนยันแล้วกลับไป MISP, ใช้ HTTPS ทุกที่, หมุนเวียน key ทุกตัว และเพิ่ม endpoint",
+  "n6stsu": "ดาวน์โหลด",
+  "dsanzw": "<0/> คู่มือ (TH, 67 หน้า, PDF)",
+  "1e34tsw": "Scripts (siem-xdr-lab) และสไลด์: เร็ว ๆ นี้",
+};
+
+export default capstone;

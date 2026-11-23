@@ -17,3 +17,7 @@ docs/source/
 
 # Working copies of source docs for the lab write-ups
 lab-docs/
+
+# Portfolio-update working pack (source images, scripts, manual, deliverable PDFs);
+# the site copies live in public/events and public/downloads
+portfolio-update/

@@ -77,6 +77,14 @@ const results = [
   ["16 Nov: login from a listed IP (1.12.231.30, MISP event 1442)", "BLOCKED 06:33:49 by Active Response; UNBLOCKED 06:34:50 (60 s later); no DROP rule left at 06:35:39"],
   ["16 Nov: lookup of the listed domain qouv.fr", "Rule 100300 four times at 06:56:03; SINKHOLED once, three repeats skipped; UNSINKHOLED 06:57:06 (63 s); no #wazuh line left in /etc/hosts"],
   ["16 Nov: login from an IP that is not in MISP", "Only rule 5715; no 100500, no block (negative control)"],
+  // TODO(portfolio-update): tests 23 and 24 pass per the v3 manual's test table but have no screenshot yet.
+  // If images are wanted later, capture them with the dashboard query rule.id:(100720 or 100261 or 100271).
+  ["EICAR hash on Windows (c:\\malware-lab\\eicar.txt)", "Rule 100200 fired on win-endpoint (17 Nov 2026)"],
+  ["Encoded PowerShell on Windows", "Rule 100700, level 12, within seconds (22 Nov 2026)"],
+  ["New local account added to Administrators (Windows)", "Rule 100720, level 13 (XDR correlation rule)"],
+  ["Block IP and domain on Windows", "Windows Firewall rule and hosts sinkhole applied, then released"],
+  ["Linux block re-test with timing", "Blocked 09:24:38, released 09:25:38 UTC, Kali ping 100% loss in between, alert-to-block about 1 s"],
+  ["Evidence integrity re-check", "Case 20261120-134749-275a021b: the stored and recomputed SHA256 of sample.zip match"],
 ];
 
 const checklist = [
@@ -109,12 +117,12 @@ export default function WazuhEdrLabPage() {
             <h1 className="text-3xl font-bold tracking-tight text-neutral-100 sm:text-4xl md:text-5xl">Wazuh EDR Lab</h1>
             <p className="text-lg font-light text-neutral-300 sm:text-xl">Detect known malware by hash, keep evidence off the host, quarantine or delete, block IPs and domains, watch persistence, triage and isolate</p>
             <div className="flex flex-wrap gap-2 pt-1">
-              {["Wazuh 4.14.9", "auditd", "iptables", "OpenSSH", "Bash", "Ubuntu 24.04", "Active Response", "FIM"].map((tech) => <span key={tech} className="rounded-lg border border-neutral-800 bg-panel px-2.5 py-1 text-xs font-medium text-neutral-200">{tech}</span>)}
+              {["Wazuh 4.14.9", "auditd", "iptables", "OpenSSH", "Bash", "Ubuntu 24.04", "Active Response", "FIM", "Sysmon", "Windows Server 2022", "PowerShell", "SOCFortress rules"].map((tech) => <span key={tech} className="rounded-lg border border-neutral-800 bg-panel px-2.5 py-1 text-xs font-medium text-neutral-200">{tech}</span>)}
             </div>
           </header>
 
           <div className="grid grid-cols-1 gap-3 rounded-2xl border border-dashed border-neutral-800 bg-panel p-5 sm:grid-cols-2 md:grid-cols-4">
-            {[{ label: "MISP-intel", value: "Hash source · .142", icon: Database }, { label: "Wazuh Manager", value: "Rules + evidence store · .144", icon: Shield }, { label: "MISP-Endpoint", value: "Agent, auditd, scripts · .143", icon: Network }, { label: "Kali Linux", value: "Simulated attacker · .145", icon: Terminal }].map(({ label, value, icon: Icon }) => <div key={label}><Icon size={16} className="text-sky-400" /><span className="mt-2 block text-[11px] font-mono uppercase tracking-wider text-neutral-500">{label}</span><p className="mt-1 text-sm font-medium text-neutral-200">{value}</p></div>)}
+            {[{ label: "MISP-intel", value: "Hash source · .142", icon: Database }, { label: "Wazuh Manager", value: "Rules + evidence store · .144", icon: Shield }, { label: "MISP-Endpoint", value: "Agent, auditd, scripts · .143", icon: Network }, { label: "Kali Linux", value: "Simulated attacker · .145", icon: Terminal }, { label: "win-endpoint", value: "Windows target: agent 002, Sysmon · .147", icon: Terminal }].map(({ label, value, icon: Icon }) => <div key={label}><Icon size={16} className="text-sky-400" /><span className="mt-2 block text-[11px] font-mono uppercase tracking-wider text-neutral-500">{label}</span><p className="mt-1 text-sm font-medium text-neutral-200">{value}</p></div>)}
           </div>
 
           <SeriesNav current="/projects/wazuh-edr-lab" />
@@ -137,7 +145,7 @@ export default function WazuhEdrLabPage() {
               "Program run from /tmp raises 100400; persistence changes raise 100410 to 100413",
               "Isolation releases by itself after its timer",
             ]}
-            learn="A safeguard chain protects you: allowlists, hash verification, quarantine outside the test folder. Rule 100200 fired 19 times; EDR rules 100400 to 100413 fired 18 times in total."
+            learn="A safeguard chain protects you: allowlists, hash verification, quarantine outside the test folder. Over 30 days (23 Oct to 22 Nov 2026) rule 100200 fired 37 times across Linux and Windows; EDR rules 100400 to 100413 fired 18 times in total."
             limits="Wazuh's block timeout did not release blocks at first (17 h 43 min without UNBLOCKED on 12 November). On 16 November the cause was found (the scripts did not answer the check_keys handshake) and fixed; the timeout is now set to 60 s for testing (default 600 s). The domain sinkhole in /etc/hosts affects only programs that use the system resolver. iptables rules vanish on reboot. An unknown file is not caught by hash."
           />
           <section className="space-y-4">
@@ -202,6 +210,87 @@ export default function WazuhEdrLabPage() {
 </group>`}</pre></div>
             <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950">
               <ZoomImage src="/events/edr-02-events-edr-rules.png" alt="Wazuh Threat Hunting events for EDR rules 100200, 100400, 100410, 100411 and 100412" width={1919} height={1079} className="h-auto w-full object-cover" />
+            </div>
+          </section>
+
+          <section className="space-y-5">
+            <h2 className="text-2xl font-semibold text-neutral-100 sm:text-3xl">Windows endpoint (Part 2)</h2>
+            <p className="text-xs font-mono uppercase tracking-wider text-neutral-500">Added 17 to 22 November 2026</p>
+            <p className="text-sm font-light leading-relaxed text-neutral-300 sm:text-base">The same EDR ideas were carried over to a Windows Server 2022 host (<code className={code}>win-endpoint</code>, Agent 002). Sysmon with the SwiftOnSecurity configuration feeds process, network, registry and DNS events. The SOCFortress Sysmon rules turn them into alerts, and my own rules sit on top.</p>
+            <div className="overflow-x-auto rounded-xl border border-neutral-800">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="border-b border-neutral-800 bg-neutral-900/80 font-mono text-xs uppercase tracking-wider text-neutral-400"><tr><th className="px-4 py-3 font-medium">Capability</th><th className="px-4 py-3 font-medium">Linux (Agent 001)</th><th className="px-4 py-3 font-medium">Windows (Agent 002)</th></tr></thead>
+                <tbody className="divide-y divide-neutral-800/80 font-light text-neutral-300">
+                  {[
+                    ["Telemetry", "auditd, FIM, journald, Suricata", "Sysmon, Security log, PowerShell log"],
+                    ["Known-bad hash", "100200 and collect-and-remove.sh", "100200 and collect-and-remove.ps1"],
+                    ["Suspicious execution", "100400 (run from /tmp)", "100700 encoded PowerShell, 100701 hidden and NoProfile"],
+                    ["Defence evasion and impact", "—", "100702 shadow-copy deletion, 100703 event log cleared"],
+                    ["Persistence", "100410 to 100413 (cron, keys, sudoers, accounts)", "100230 Run/RunOnce to a user-writable path"],
+                    ["Block IP or domain", "iptables, /etc/hosts sinkhole", "Windows Firewall, hosts sinkhole (100261, 100271)"],
+                    ["Isolation", "isolate.sh (manual)", "isolate.ps1 via Active Response (100221 isolated, 100222 released)"],
+                  ].map(([a, b, c]) => <tr key={a} className="hover:bg-neutral-900/30"><td className="px-4 py-2.5 font-medium text-neutral-200">{a}</td><td className="px-4 py-2.5">{b}</td><td className="px-4 py-2.5">{c}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-sm font-light leading-relaxed text-neutral-300 sm:text-base"><strong className="font-semibold text-neutral-100">Test:</strong> a harmless encoded command (it decodes to <code className={code}>Write-Host &apos;edr-test&apos;</code>) raised rule 100700, level 12, T1059.001/T1027, within seconds.</p>
+            <div className="overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 p-3 font-mono text-xs text-emerald-400"><pre>{`PS C:\\Users\\win-endpoint> powershell.exe -NoProfile -WindowStyle Hidden -EncodedCommand VwByAGkAdABlAC0ASABvAHMAdAAgACcAZQBkAHIALQB0AGUAcwB0ACcA
+edr-test`}</pre></div>
+            <p className="text-sm font-light leading-relaxed text-neutral-300 sm:text-base">Dashboard query: <code className={code}>agent.name:win-endpoint and rule.id:(100700 or 100701)</code></p>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950">
+                <ZoomImage src="/events/edr-09-agents-linux-windows-active.png" alt="agent_control output: Agent 001 (Linux) and Agent 002 (Windows) both Active at 09:20:41 UTC" width={1440} height={400} className="h-auto w-full object-contain" />
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950">
+                <ZoomImage src="/events/edr-10-windows-encoded-powershell.png" alt="Harmless encoded PowerShell test on Windows that decodes to Write-Host edr-test" width={1440} height={500} className="h-auto w-full object-contain" />
+              </div>
+            </div>
+            <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950">
+              <ZoomImage src="/events/edr-11-windows-rule-100700.png" alt="Rule 100700 at level 12 with T1059.001 and T1027 on win-endpoint seconds after the encoded PowerShell test" width={1919} height={700} className="h-auto w-full object-cover" />
+            </div>
+
+            <h3 className="pt-2 text-xl font-semibold text-neutral-100">Two findings: configured is not the same as working</h3>
+            <ul className="list-disc space-y-2 pl-5 text-sm font-light leading-relaxed text-neutral-300 sm:text-base">
+              <li><strong className="font-semibold text-neutral-100">A level-15 community rule was wrong 29 times out of 29.</strong> SOCFortress rule 92213 (executable dropped in a folder commonly used by malware) fired on the Windows Disk Cleanup tool (<code className={code}>cleanmgr.exe</code>) and on PowerShell policy-test files (<code className={code}>__PSScriptPolicyTest_*</code>). This is why isolating a Windows host goes through human approval instead of running automatically.</li>
+              <li><strong className="font-semibold text-neutral-100">Ping-triggered blocks were late.</strong> Suricata reports an ICMP flow only after the flow times out (<code className={code}>icmp.established</code> 300 s), so rule 100100 fired minutes after the first ping. Lowering the ICMP flow timeout fixed the delay; TCP and SSH-based triggers were not affected.</li>
+            </ul>
+            {/* TODO(portfolio-update): insert the actual icmp.established value set after the fix (the block below shows the pre-fix defaults). */}
+            <div className="overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 p-3 font-mono text-xs text-emerald-400"><pre>{`# Rule 92213: which programs and files triggered it?
+grep -a '"id":"92213"' /var/ossec/logs/alerts/alerts.json | tail -29 \\
+  | jq -r '[.data.win.eventdata.image, .data.win.eventdata.targetFilename] | @tsv' \\
+  | sort | uniq -c | head -15`}</pre></div>
+            <div className="overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 p-3 font-mono text-xs text-emerald-400"><pre>{`# /etc/suricata/suricata.yaml (before the fix)
+flow-timeouts:
+  default:
+    new: 30
+    established: 300
+  icmp:
+    new: 30
+    established: 300
+    bypassed: 100`}</pre></div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950">
+                <ZoomImage src="/events/edr-12-false-positive-92213.png" alt="Rule 92213 at level 15 traced to cleanmgr.exe and PowerShell policy-test files" width={1440} height={700} className="h-auto w-full object-contain" />
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950">
+                <ZoomImage src="/events/edr-13-suricata-icmp-flow-timeout.png" alt="Suricata flow timeouts showing ICMP established at 300 s, which delayed ping-triggered blocks" width={1440} height={700} className="h-auto w-full object-contain" />
+              </div>
+            </div>
+
+            <h3 className="pt-2 text-xl font-semibold text-neutral-100">More evidence (re-tested 22 November 2026)</h3>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950">
+                <ZoomImage src="/events/edr-05-hash-alerts-linux-windows.png" alt="Rule 100200 over 30 days: the EICAR hash matched on misp-endpoint and win-endpoint, 37 hits" width={1440} height={700} className="h-auto w-full object-contain" />
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950">
+                <ZoomImage src="/events/edr-06-evidence-case-hash-match.png" alt="Evidence store with three cases; the recorded sample.zip hash matches a freshly computed hash" width={706} height={580} className="h-auto w-full object-contain" />
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950">
+                <ZoomImage src="/events/edr-07-kali-ping-blocked-released.png" alt="Kali ping: 100 percent loss while blocked, then answers after the 60 second release" width={1000} height={500} className="h-auto w-full object-contain" />
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950">
+                <ZoomImage src="/events/edr-08-ar-log-block-unblock.png" alt="active-responses.log: three block and unblock pairs, each about 60 seconds apart" width={1000} height={400} className="h-auto w-full object-contain" />
+              </div>
             </div>
           </section>
 

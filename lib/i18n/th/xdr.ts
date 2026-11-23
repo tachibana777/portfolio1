@@ -161,6 +161,21 @@ const xdr: Dict = {
   oba93u: "Wazuh Threat Hunting dashboard ของแบบฝึก: 12 alert, 10 รายการ level 12 ขึ้นไป, MITRE ATT&CK chart",
   "18aezam": "รายละเอียด document ของ rule 100521: data.srcip 192.168.136.145, บรรทัด log Accepted password, T1110",
   "1k25o0d": "รายละเอียด document ของ alert rule 100530: การเชื่อมต่อขาออกจาก 192.168.136.143 ไป 192.168.136.145 port 22, MITRE T1071",
+  // --- portfolio-update (17-22 Nov 2026) ---
+  "1h9hg0n": "ส่วนนี้เพิ่ม outbound rule 100110 และ correlation rule อีก 6 ข้อ (100500, 100510, 100520, 100521, 100530, 100540; rule 100521 เป็น child rule ที่เพิ่มเพื่อปิดช่องโหว่ที่แบบฝึกรอบสุดท้ายเผยให้เห็น ดู timeline ในหัวข้อ 7) นี่เป็น pipeline แบบ XDR-style ไม่ใช่ XDR เชิงพาณิชย์: มี Manager เดียว, endpoint แบบ Linux หนึ่งและ Windows หนึ่งเครื่อง, correlation ด้วย host และเวลา (ไม่ใช่ตาม process)",
+  "hlm0v0": "นี่เป็น pipeline แบบ XDR-style ไม่ใช่ XDR เชิงพาณิชย์: มี Manager เดียว, endpoint แบบ Linux หนึ่งและ Windows หนึ่งเครื่อง",
+  "tj18gy": "มีการเพิ่ม Windows endpoint (agent 002) เมื่อ 17 พฤศจิกายน 2026; correlation rule ของ Windows 100720 และ 100721 ครอบคลุมการเพิ่ม account ใหม่เข้า Administrators และการ recon แบบ hands-on-keyboard หลัง brute force",
+  "mhy9lt": "สร้าง account ใหม่ แล้วเพิ่มเข้า Administrators ภายใน 3 นาที (Windows)",
+  "1s59o63": "recon แบบ hands-on-keyboard ภายใน 5 นาทีหลัง brute force (Windows)",
+  "ohtity": "10. ทำไม correlation จึงสำคัญ: ปัญหาเสียงรบกวน (noise)",
+  "1v7jsuf": "ในช่วง 24 ชั่วโมงปกติที่มี agent สองตัว Wazuh เก็บ <0>2,529 event</0> ส่วนใหญ่เป็น level 3 (Suricata stream notice, Sysmon process event) เมื่อกรองเหลือ level 12 ขึ้นไป เหลือ <1>37 alert ประมาณ 1.5%</1> correlation rule ไปไกลกว่านั้นอีกขั้น: แทนที่จะเห็น SSH login ที่ล้มเหลวหลายสิบครั้งตามด้วยการเข้าสำเร็จ analyst เห็น alert ระดับ 15 รายการเดียวที่เล่าเรื่องทั้งหมดแล้ว ในช่วง 30 วัน lab สร้าง alert แบบนี้ 7 รายการ คือ 100521 หกครั้งและ 100520 หนึ่งครั้ง",
+  "b69aws": "24 ชั่วโมงกับ agent สองตัว: 2,529 event ส่วนใหญ่เป็น level 3",
+  "1vkldqn": "24 ชั่วโมงเดียวกันเมื่อกรองเหลือ level 12 ขึ้นไป: 37 alert ประมาณ 1.5 เปอร์เซ็นต์",
+  "1s7qh1e": "correlation ระดับ 15 ในช่วง 30 วัน: rule 100521 หกครั้งและ rule 100520 หนึ่งครั้ง",
+  "1xrem42": "11. timeline ของผู้โจมตี",
+  "tr1dgz": "การ pivot ด้วย address ของผู้โจมตีแสดงประวัติทั้งหมดในมุมมองเดียว: 1,342 event ในช่วง 30 วัน ตั้งแต่ MISP match (100100) ไปจนถึง SSH ที่ล้มเหลว (5710, 5551) บทเรียนหนึ่ง: Suricata ตั้งชื่อ field ว่า <0>data.src_ip</0> ขณะที่ decoder ของ sshd ใช้ <1>data.srcip</1> query ที่ใช้เพียงอันเดียวให้ผล 0 รายการ การ pivot จึงต้องใช้ทั้งสอง field",
+  "80zvxs": "ทุก event จาก 192.168.136.145 ในช่วง 30 วัน: 1,342 รายการ ค้นด้วยทั้ง srcip และ src_ip",
+
 };
 
 export default xdr;

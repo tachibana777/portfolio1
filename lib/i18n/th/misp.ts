@@ -221,6 +221,29 @@ const misp: Dict = {
   "1si4jwl": "หน้า event ของ MISP สำหรับ event จาก OSINT feed แสดง creator organisation CIRCL, owner organisation NCSA, tag และ distribution",
   "50xmnd": "output ของ wazuh-logtest: rule 86600 match ตามด้วย rule 100100 ที่ level 12 และคำอธิบาย MISP IOC match for 192.168.136.145",
   "1s3qhku": "Terminal บน endpoint: suricata -V รายงาน 8.0.8 RELEASE และ grep -c ของ alert rule ได้ 53375",
+  // --- portfolio-update (17-22 Nov 2026) ---
+  "12e7lm": "<0>อัปเดต (22 พ.ย. 2026):</0> feed นี้ตอนนี้ขับเคลื่อน SOC lab 6 เครื่องที่มี Windows endpoint และ SOAR ที่อนุมัติผ่าน Telegram ดู <1>บทสรุป capstone</1>",
+  "1wdsq8g": "Shuffle (Docker) และ OpenSearch เพิ่มในส่วน SOAR",
+  "rr5mbu": "Windows target: agent 002 และ Sysmon เพิ่มในส่วน Windows",
+  "1xdlokh": "Windows Server 2022",
+  "x5f1j8": "12.6 การยืนยันซ้ำ (22 พฤศจิกายน 2026)",
+  "1ejbh7f": "ก่อน demo รอบสุดท้าย ผมตรวจ pipeline แบบ end-to-end ด้วย indicator เดียว ใน MISP <0>1.15.133.105</0> อยู่ใน Event 1452 เป็น attribute แบบ <1>ip-dst</1> ที่ตั้ง flag IDS ไว้ ไม่ถึงสองนาทีต่อมา IP เดียวกันก็อยู่ใน list ของ Wazuh บน Manager แล้ว ถัดจากบรรทัด cron ที่สร้าง list ทั้งสองใหม่ทุก 6 ชั่วโมง",
+  "oqqg2v": "สิ่งที่ตรวจ",
+  "ma0s3o": "ผลลัพธ์",
+  "1h59m3x": "1,001 บรรทัด (สุ่ม 1,000 รายการ + test IP 1 รายการ)",
+  "1hoa9n1": "26,618 บรรทัด รวม EICAR hash ด้วย",
+  "1wqi3pl": "indicator อยู่ครบทั้งสองที่",
+  "1jxbxne": "ใช่ 09:04:35 → 09:06:11 UTC",
+  "u1g72j": "ผลลัพธ์บน Manager (22 พฤศจิกายน 2026 09:06 UTC):",
+  "16j9iyh": "คำสั่งที่ใช้ (รันบน Manager):",
+  "aiu6ft": "MISP attribute 1.15.133.105 ใน Event 1452 (09:04:35 UTC)",
+  "ut9nol": "Manager: บรรทัด cron, ขนาด list และ IP ที่อยู่ใน misp_badip แล้ว (09:06:11 UTC)",
+  "1nmmm38": "MISP attribute 1.15.133.105 ใน Event 1452 ที่ตั้ง flag IDS เมื่อ 09:04:35 UTC",
+  "y5a6xo": "เทอร์มินัลของ Manager: บรรทัด cron, ขนาด list 1,001 IP และ 26,618 hash และ IP เดียวกันที่อยู่ใน misp_badip แล้วเมื่อ 09:06:11 UTC",
+  "2wrhfn": "misp_badip เหลือ 1 บรรทัด (log: \"updated: 1 IOCs\")",
+  "mn9phc": "fetch_and_clean.sh เวอร์ชันแรกเขียนทับ list แม้ตอนที่ดึงจาก MISP ไม่สำเร็จ",
+  "1veu2ia": "script ใหม่เขียนลง temp file ก่อน และยกเลิกถ้าผลลัพธ์ว่างหรือเล็กกว่า list ปัจจุบันมาก การ re-run เองเรียกคืน 1,001 บรรทัด",
+
 };
 
 export default misp;

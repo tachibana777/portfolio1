@@ -72,6 +72,7 @@ const prepare = [
   ["wazuh-manager", "Wazuh server, API, rules", "Ubuntu 24.04.5", "4", "7.7 GB", "77 GB"],
   ["misp-intel", "MISP", "Ubuntu 24.04.5", "2", "1.9 GB", "96 GB"],
   ["misp-endpoint", "Protected host (agent 001, Suricata, auditd)", "Ubuntu 24.04.5", "2", "1.9 GB", "96 GB"],
+  ["win-endpoint", "Windows target (agent 002, Sysmon)", "Windows Server 2022", "not recorded", "not recorded", "not recorded"],
 ];
 
 const design = `Wazuh alert → webhook → pick_ip → Http 1 (MISP restSearch)
@@ -94,6 +95,10 @@ const results = [
   ["8", "16 Nov: SSH login from a listed IP (1.12.231.30, MISP event 1442)", "06:33:49 rules 100100 and 100500, BLOCKED by Active Response; 06:34:01 Shuffle block (API 200); 06:34:04 rule 100601; 06:34:50 UNBLOCKED (60 s after the first block); 06:35:05 Shuffle unblock logs NOT BLOCKED and rule 100603; no DROP rule left at 06:35:39"],
   ["9", "16 Nov: SSH login from an IP that is not in MISP (negative control)", "Only rule 5715 at 06:29; no 100500, no Shuffle run, no block"],
   ["10", "16 Nov: Shuffle calling the Wazuh API", "HTTP 401 at first (empty password in the Basic header); after a new password and header: POST authenticate 200 and PUT active-response 200"],
+  ["11", "20 Nov: Telegram approval card (14:37:41 UTC)", "Card delivered with rule 5710, level 5, T1110.001/T1021.004, agent 001, Approve and Reject buttons"],
+  ["12", "20 Nov: MISP-confirmed auto-block, repeated 4 times", "100601 then 100603 each time, 62 to 63 s apart"],
+  ["13", "Audit trail", "71 SOAR events in 30 days, all visible under rule.groups:soar"],
+  ["14", "Full approval then isolate (Windows)", "Pending final retest"],
 ];
 
 const troubleshooting = [
@@ -108,6 +113,9 @@ const troubleshooting = [
   ["Duplicate syslog listener", "The sed command was run twice", "Count blocks, remove the extra, validate, restart"],
   ["Shuffle gets HTTP 401 from the Wazuh API", "The Basic header in the Wazuh login node was built from an empty password", "Set a new password for shuffle-soar, rebuild the header (check its length) and test: authenticate must return 200"],
   ["Block never released by the Wazuh timeout", "The script did not answer the check_keys message, so execd did not register a release time (log: Active response won't be added to timeout list)", "Add the check_keys handshake to the script; the log then shows Adding command ... delete"],
+  ["Wazuh Manager start timed out under systemd", "Stale /var/ossec/var/start-script-lock left after a hard restart", "Remove the lock, stop leftover daemons, run wazuh-control start, then systemctl start wazuh-manager"],
+  ["Dashboard and API returned HTTP 500", "Daemons were still in a restarting state", "Wait until wazuh-control status shows all running; give the Manager 8 GB RAM"],
+  ["Windows agent showed Disconnected", "Agent service stalled after the Manager restart", "Run Restart-Service WazuhSvc on the endpoint"],
 ];
 
 export default function WazuhSoarLabPage() {
@@ -124,9 +132,13 @@ export default function WazuhSoarLabPage() {
             </div>
             <h1 className="text-3xl font-bold tracking-tight text-neutral-100 sm:text-4xl md:text-5xl">Wazuh SOAR Lab: Shuffle, MISP Check, Approval and Auto-Block</h1>
             <p className="text-lg font-light text-neutral-300 sm:text-xl">Turn a correlated Wazuh alert into a response: ask MISP, block automatically when the indicator is confirmed, ask a person when it is not, release the block, and show the case on the dashboard</p>
-            <div className="flex flex-wrap gap-2 pt-1">{["Shuffle (Docker)", "Wazuh 4.14.9", "MISP 2.5.51", "iptables", "Bash", "Ubuntu 24.04"].map((tech) => <span key={tech} className="rounded-lg border border-neutral-800 bg-panel px-2.5 py-1 text-xs font-medium text-neutral-200">{tech}</span>)}</div>
-            <p className="text-xs font-light text-neutral-400 sm:text-sm">Part 4 of the MISP → Wazuh Threat Intelligence, EDR, XDR and SOAR home lab. Tested 13 and 16 November 2026. Secrets (API keys, passwords, webhook URL, approval links) are never printed.</p>
+            <div className="flex flex-wrap gap-2 pt-1">{["Shuffle (Docker)", "Wazuh 4.14.9", "MISP 2.5.51", "iptables", "Bash", "Ubuntu 24.04", "Telegram Bot API", "OpenSearch 3.2.0"].map((tech) => <span key={tech} className="rounded-lg border border-neutral-800 bg-panel px-2.5 py-1 text-xs font-medium text-neutral-200">{tech}</span>)}</div>
+            <p className="text-xs font-light text-neutral-400 sm:text-sm">Part 4 of the MISP → Wazuh Threat Intelligence, EDR, XDR and SOAR home lab. Tested 13, 16 and 20 November 2026. Secrets (API keys, passwords, webhook URL, bot token, chat id, approval links) are never printed.</p>
           </header>
+
+          <div className="rounded-xl border border-emerald-900/50 bg-emerald-950/20 p-4 text-sm font-light text-neutral-300">
+            <strong className="font-semibold text-emerald-300">Update (20 Nov 2026):</strong> The approval step now runs on Telegram. The analyst gets a card with the rule, level, MITRE technique, host, IP and time, plus Approve and Reject buttons. Approve blocks the IP on Linux or isolates a Windows host; Reject does nothing. Every outcome is written back to Wazuh (rules 100601 to 100603).
+          </div>
 
           <SeriesNav current="/projects/wazuh-soar-lab" />
 
@@ -137,7 +149,7 @@ export default function WazuhSoarLabPage() {
               ["Why I added it", "After XDR the lab could raise \"a listed IP logged in and changed cron\", but a person still had to type the block command. The mentor's model is a national CERT working with a customer: the centre sees the threat; either the customer approves the response, or the system acts first when the case is clear."],
               ["How the plan changed while building", <>The first version only asked for approval every time. Then came the question: if MISP already confirms the IP, why wait? So the playbook became: <strong className="font-semibold text-neutral-100">confirmed by MISP → block at once; not confirmed → ask a person.</strong> Two more additions followed: a 60-second release (because at that time Wazuh&apos;s own 600 s timeout did not release blocks; the cause was found and fixed on 16 November) and dashboard notices (so the case is visible in Wazuh).</>],
             ]}
-            image={{ src: "/events/diagram-05-soar-decision.png", alt: "Decision flow of the playbook", width: 1568, height: 3146 }}
+            image={{ src: "/events/diagram-05-soar-decision.png", srcTh: "/events/diagram-07-soc-decision-flow-th.png", alt: "Decision flow of the playbook", width: 1568, height: 3146 }}
             afterImage={[
               ["How it differs from the others", <>MISP knows, EDR acts on one host, XDR links evidence, <strong className="font-semibold text-neutral-100">SOAR chooses the action</strong> and calls the scripts the EDR part built, through the Wazuh API.</>],
               ["Prepare", <>The <Link href="/projects/misp-threat-intel-lab" className={a}>MISP</Link>, <Link href="/projects/wazuh-edr-lab" className={a}>EDR</Link> and <Link href="/projects/wazuh-xdr-lab" className={a}>XDR</Link> pages working; a soar-shuffle VM with 4 vCPU / 8 GB RAM.</>],
@@ -199,8 +211,22 @@ X-Result-Count: 1`}</Pre>
               <Shot src="/events/soar-02-conditions-no-match.png" alt="Shuffle edge condition for the approval branch: X-Result-Count less than 1" w={1355} h={805} />
             </Step>
 
-            <Step title="Step 3. Human approval">
-              <p>The <code className={code}>Approval</code> node (User Input) pauses the run and shows the alert, rule, agent and IP. The form links failed from an HTTPS page (the browser blocks mixed content), so the lab uses the two API links from the node&apos;s result on <code className={code}>https://192.168.136.146:3443</code>: <code className={code}>api_continue</code> approves and <code className={code}>api_abort</code> declines. These links carry a token per run, so treat them as secrets. Opening an approve link twice runs the chain twice: in the test, <code className={code}>192.0.2.99</code> was blocked twice (06:36:03 and 06:36:50 UTC). The script checks before adding, so no duplicate rule is created.</p>
+            <Step title="Step 3. Human approval on Telegram">
+              <p>A bot created with <code className={code}>@BotFather</code> sends an alert card to the analyst&apos;s chat. Shuffle waits on the <code className={code}>Approval</code> node; the button links resume or stop the run. The bot token and chat id are workflow variables (<code className={code}>tg_token</code>, <code className={code}>tg_chat</code>) and are not stored in the repository.</p>
+              <p>Earlier the in-form approval links failed from an HTTPS page because the browser blocks mixed content, which is why approval moved to Telegram. The links still carry a token per run, so they are treated as secrets, and the block script checks before adding so a repeated approval never creates a duplicate rule.</p>
+              <div className="overflow-x-auto rounded-xl border border-neutral-800">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <thead className="border-b border-neutral-800 bg-neutral-900/80 font-mono text-xs uppercase tracking-wider text-neutral-400"><tr><th className="px-4 py-3 font-medium">Variable</th><th className="px-4 py-3 font-medium">Used for</th></tr></thead>
+                  <tbody className="divide-y divide-neutral-800/80 font-light text-neutral-300">
+                    {[
+                      ["misp_key", "MISP restSearch lookup"],
+                      ["wazuh_basic", "Wazuh API login (restricted user shuffle-soar)"],
+                      ["shuffle_apikey, workflow_id", "Callback and approval links"],
+                      ["tg_token, tg_chat", "Telegram card"],
+                    ].map(([v, u]) => <tr key={v} className="hover:bg-neutral-900/30"><td className="px-4 py-2.5 font-mono text-sky-300">{v}</td><td className="px-4 py-2.5">{u}</td></tr>)}
+                  </tbody>
+                </table>
+              </div>
             </Step>
 
             <Step title="Step 4. A restricted Wazuh API user" where="MANAGER (Wazuh API RBAC)">
@@ -244,6 +270,10 @@ logger -n 192.168.136.144 -P 514 -d "SOAR-NOTICE action=blocked ip=192.0.2.50 ru
             <Step title="Step 8. Rotate the credentials SOAR uses">
               <p>Create a new read-only MISP key, put it in the <code className={code}>Http 1</code> header, test it, then delete the old key. Change the <code className={code}>shuffle-soar</code> password in the Wazuh API and in the <code className={code}>Wazuh login</code> node. Do both after any lab session in which a key or password was visible.</p>
             </Step>
+
+            <Step title="Step 9. Windows isolation path">
+              <p>For alerts from Agent 002 the approved action is <code className={code}>isolate.ps1</code> through the Wazuh API. Only the Manager stays reachable, and the result is logged as 100221 (isolated) or 100222 (released).</p>
+            </Step>
           </section>
 
           <section className="space-y-4">
@@ -252,6 +282,28 @@ logger -n 192.168.136.144 -P 514 -d "SOAR-NOTICE action=blocked ip=192.0.2.50 ru
             <Table head={["#", "Test", "Result"]} rows={results} mono={-1} />
             <Shot src="/events/soar-05-endpoint-log.png" alt="Endpoint log: block-ip BLOCKED at 07:15:30 and unblock-ip UNBLOCKED at 07:16:32 UTC on 13 November, the IP address hidden" w={900} h={100} />
             <p className={p}>Alerts produced by the SOAR rules in the whole lab log: rule 100601 ×3, 100602 ×1, 100603 ×2. In the screenshots the public IP address of the listed test indicator is covered by a black box.</p>
+
+            <h3 className="pt-2 text-xl font-semibold text-neutral-100">Approval on Telegram (20 November 2026)</h3>
+            <p className={p}>Since 20 November the analyst approves from a Telegram card. The text below is taken from a real card with no secrets; the card carries the rule, level, MITRE technique, endpoint, IP and UTC time, with Approve and Reject buttons.</p>
+            {/* TODO(portfolio-update): the card's "If approved -> auto-isolate" line is static for every alert in the delivered workflow;
+                to make the card match the actual action per agent, edit the Tg notify node text in wazuh-alert-intake.json. */}
+            <Pre>{`WAZUH ALERT — approval needed
+Detection: sshd: Attempt to login using a non-existent user
+Severity: Level 5 | Rule 5710
+MITRE: ["Password Guessing", "SSH"] ["T1110.001", "T1021.004"]
+Endpoint: misp-endpoint (agent 001)
+IP: 192.168.136.143
+Time (UTC): 2026-11-20T14:37:41.535+0000
+If approved → auto-isolate this endpoint
+[Approve] [Reject]`}</Pre>
+            <p className="text-xs font-light text-neutral-400">In this card the IP is the endpoint address, not the attacker, and the &quot;If approved&quot; line is the same on every card in the delivered workflow, even when the real action for a Linux alert is to block the source IP.</p>
+            <p className={p}>Workflow nodes from the run: Wazuh webhook → Show alert → Get auth → Tg notify and Pick ip → MISP → Wazuh login → Wazuh block → Notify blocked → Wait 60s → Wazuh unblock → Notify unblocked, with the Approval branch going to Approved note or Wazuh isolate.</p>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Shot src="/events/soar-08-telegram-approval-card.png" alt="Telegram card with Approve and Reject buttons showing the rule, level, MITRE technique, endpoint, IP and UTC time on 20 November 2026" w={900} h={700} />
+              <Shot src="/events/soar-09-shuffle-run-path.png" alt="Shuffle run with green edges showing the path taken from webhook to alert card to approval" w={1220} h={785} />
+            </div>
+            <p className={p}>Over 30 days the workflow logged 71 SOAR events under <code className={code}>rule.groups:soar</code>, from 100601 (blocked) to 100603 (released), so every action can be checked afterwards.</p>
+            <Shot src="/events/soar-10-dashboard-soar-71.png" alt="rule.groups:soar over 30 days: 71 events, including 100601 blocked and 100603 released" w={1919} h={775} />
           </section>
 
           <section className="space-y-4">
@@ -264,12 +316,12 @@ logger -n 192.168.136.144 -P 514 -d "SOAR-NOTICE action=blocked ip=192.0.2.50 ru
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-neutral-300">
               <li><strong className="font-semibold text-neutral-100">Wazuh&apos;s own timeout did not release blocks, and the cause was found on 16 November.</strong> After the last block of 192.168.136.145 (12 Nov 09:18:46 UTC) there was no <code className="text-amber-300">UNBLOCKED</code> line for 17 hours 43 minutes, until the endpoint rebooted. With <code className="text-amber-300">execd.debug=2</code> the log said <code className="text-amber-300">Active response won&apos;t be added to timeout list. Message not received with alert keys</code>: the scripts never answered the <code className="text-amber-300">check_keys</code> message. After adding that handshake to block-ip.sh and block-domain.sh, blocks are released by Wazuh itself (IP: BLOCKED 06:33:49, UNBLOCKED 06:34:50; domain: 06:56:03 to 06:57:06). The timeout is set to 60 s for testing (default 600 s).</li>
               <li><strong className="font-semibold text-neutral-100">Two systems control one firewall rule.</strong> When both Wazuh Active Response and Shuffle block the same IP, whichever times out first removes the rule and the other logs <code className="text-amber-300">NOT BLOCKED</code>. Nothing breaks, but an <code className="text-amber-300">UNBLOCKED</code> line alone does not prove the rule was just removed; check <code className="text-amber-300">iptables -S</code> too.</li>
-              <li><strong className="font-semibold text-neutral-100">The Approval step is not yet reliable.</strong> On 16 November the Approval node passed without anyone pressing a link (a &quot;No Notification Type specified&quot; warning appeared). The cause is unknown, so do not rely on the human-approval branch until it is retested.</li>
+              <li><strong className="font-semibold text-neutral-100">Approval path: 3 of 4 tests pass.</strong> The Telegram card and the MISP-confirmed auto-block (block 21:28:24 → release 21:29:26, about 62 s) work. In one run the MISP node was skipped and the alert went straight to approval. Four fixes are in the delivered workflow, and a final end-to-end retest is pending.</li>
               <li><strong className="font-semibold text-neutral-100">Listed IPs can drop out of the list between cron runs.</strong> This happened to two test IPs on 16 November and the cause is unknown; check the list before each test.</li>
               <li><strong className="font-semibold text-neutral-100">Rule 100100 has a throttle.</strong> <code className="text-amber-300">ignore=&quot;300&quot;</code> makes Wazuh ignore the rule for five minutes after it fires, so alerts (and blocks) from a steady stream of traffic come at most every five minutes.</li>
               <li><strong className="font-semibold text-neutral-100">Blocks are not persistent.</strong> iptables rules and the lab&apos;s extra routes are lost on reboot (the endpoint rebooted on 13 Nov at 03:01 UTC and the rules were gone).</li>
               <li>Plain HTTP webhook with no authentication; self-signed certificates</li>
-              <li>No customer notification channel yet (email, chat); the case appears on the Wazuh dashboard, the analyst&apos;s view</li>
+              <li>The analyst is notified on Telegram for each case; a customer-facing channel (email or ticketing) is still future work. The case also appears on the Wazuh dashboard.</li>
               <li>If MISP is unreachable the run stops after <code className="text-amber-300">Http 1</code>; the original alert stays on the dashboard</li>
               <li>The allowlist is a hand-written list of lab addresses (192.168.136.1, .2, .142, .143, .144, .146 and 127.*). Kali (.145) is not on it, so traffic from Kali is blocked; the temporary test entries were removed on 16 November</li>
               <li>Case management and feedback to MISP (sightings) are not built</li>

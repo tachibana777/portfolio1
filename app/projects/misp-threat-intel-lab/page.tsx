@@ -102,6 +102,11 @@ export default function MispLabPage() {
             </div>
           </header>
 
+          {/* Status update banner */}
+          <div className="rounded-xl border border-sky-900/50 bg-sky-950/20 p-4 text-sm font-light text-neutral-300">
+            <strong className="font-semibold text-sky-300">Update (22 Nov 2026):</strong> This feed now drives a six-VM SOC lab with a Windows endpoint and Telegram-approved SOAR. See the <Link href="/projects/soc-lab-capstone" className="text-sky-300 hover:underline">capstone write-up</Link>.
+          </div>
+
           {/* Quick Specifications Grid */}
           <div className="grid grid-cols-1 gap-3 rounded-2xl border border-dashed border-neutral-800 bg-panel p-5 sm:grid-cols-2 md:grid-cols-3">
             {[
@@ -181,6 +186,8 @@ export default function MispLabPage() {
                       ["wazuh-manager", "Wazuh server, rules, API, dashboard", "Ubuntu 24.04.5", "4", "7.7 GB", "77 GB"],
                       ["misp-endpoint", "Protected host: agent, Suricata, auditd, scripts", "Ubuntu 24.04.5", "2", "1.9 GB", "96 GB"],
                       ["Kali", "Attacker", "Kali Linux", "not recorded", "not recorded", "not recorded"],
+                      ["soar-shuffle", "Shuffle (Docker) and OpenSearch, added in the SOAR part", "Ubuntu 24.04.5", "4", "7.7 GB", "77 GB"],
+                      ["win-endpoint", "Windows target: agent 002 and Sysmon, added in the Windows part", "Windows Server 2022", "not recorded", "not recorded", "not recorded"],
                     ].map((row) => (
                       <tr key={row[0]} className="hover:bg-neutral-900/30">
                         <td className="px-4 py-2.5 font-mono text-sky-300">{row[0]}</td>
@@ -796,6 +803,59 @@ nmap -sS -p 1-1000 192.168.136.143`}</code>
                 The full chain worked: MISP → CDB → Suricata → Wazuh agent → Manager → rule 100100 → dashboard alert.
               </p>
             </div>
+
+            <div className="space-y-4">
+              <h3 className="font-semibold text-neutral-100">12.6 Re-verification (22 November 2026)</h3>
+              <div className="space-y-3.5 text-sm font-light leading-relaxed text-neutral-300 sm:text-base">
+                <p>Before the final demo I checked the pipeline end to end with one indicator. In MISP, <code className={code}>1.15.133.105</code> sits in Event 1452 as an <code className={code}>ip-dst</code> attribute with the IDS flag set. Less than two minutes later the same address was already in the Wazuh list on the Manager, next to the cron lines that rebuild both lists every six hours.</p>
+                <div className="overflow-x-auto rounded-xl border border-neutral-800">
+                  <table className="w-full text-left text-xs sm:text-sm">
+                    <thead className="border-b border-neutral-800 bg-neutral-900/80 font-mono text-xs uppercase tracking-wider text-neutral-400">
+                      <tr><th className="px-4 py-3 font-medium">Check</th><th className="px-4 py-3 font-medium">Result</th></tr>
+                    </thead>
+                    <tbody className="divide-y divide-neutral-800/80 text-neutral-300 font-light">
+                      <tr className="hover:bg-neutral-900/30"><td className="px-4 py-2.5"><code className={code}>misp_badip</code></td><td className="px-4 py-2.5">1,001 lines (1,000 sampled plus one test IP)</td></tr>
+                      <tr className="hover:bg-neutral-900/30"><td className="px-4 py-2.5"><code className={code}>malware_hashes</code></td><td className="px-4 py-2.5">26,618 lines, including the EICAR hash</td></tr>
+                      <tr className="hover:bg-neutral-900/30"><td className="px-4 py-2.5">Indicator present in both places</td><td className="px-4 py-2.5">yes, 09:04:35 → 09:06:11 UTC</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p>Manager output (22 November 2026, 09:06 UTC):</p>
+                <pre className={pre}>
+                  <code>{`Sun Nov 22 09:06:11 UTC 2026
+0 */6 * * * /opt/misp-sync/fetch_hashes.sh >> /var/log/misp-hashes.log 2>&1
+10 */6 * * * /opt/misp-sync/fetch_and_clean.sh >> /var/log/misp-ips.log 2>&1
+   1001 /var/ossec/etc/lists/misp_badip
+  26618 /var/ossec/etc/lists/malware_hashes
+  27619 total
+1.15.133.105:
+192.168.136.145:
+275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f:EICAR-Test-File
+Thu Nov 19 06:10:28 UTC 2026 updated: 1 IOCs
+Fri Nov 20 06:10:29 UTC 2026 updated: 1001 IOCs
+Sat Nov 21 06:10:25 UTC 2026 updated: 1 IOCs`}</code>
+                </pre>
+                <p>Commands used (run on the Manager):</p>
+                <pre className={pre}>
+                  <code>{`date -u
+crontab -l | grep misp-sync
+wc -l /var/ossec/etc/lists/misp_badip /var/ossec/etc/lists/malware_hashes
+grep -E '^(1\\.15\\.133\\.105|192\\.168\\.136\\.145):' /var/ossec/etc/lists/misp_badip
+grep -i eicar /var/ossec/etc/lists/malware_hashes
+grep updated /var/log/misp-ips.log | tail -3`}</code>
+                </pre>
+              </div>
+              <Shot
+                src="/events/misp-11-ioc-attribute-event1452.png"
+                alt="MISP attribute 1.15.133.105 in Event 1452, flagged for IDS at 09:04:35 UTC"
+                label="MISP attribute 1.15.133.105 in Event 1452 (09:04:35 UTC)"
+              />
+              <Shot
+                src="/events/misp-12-wazuh-lists-sync.png"
+                alt="Manager terminal: cron lines, list sizes of 1,001 IPs and 26,618 hashes, and the same IP already in misp_badip at 09:06:11 UTC"
+                label="Manager: cron lines, list sizes and the IP already in misp_badip (09:06:11 UTC)"
+              />
+            </div>
           </section>
 
           {/* 13. Troubleshooting */}
@@ -818,6 +878,7 @@ nmap -sS -p 1-1000 192.168.136.143`}</code>
                     ["Suricata upgrade failed", "File conflict with the separate suricata-update package", "Removed the old package and reinstalled"],
                     ["One nmap scan gave about 1,000 alerts", "The rule fires per flow", 'ignore="300"; a per-IP throttle is still open'],
                     ['The "cron every 6 hours" never ran', "crontab was not installed on Ubuntu minimal", "Installed cron and created the job (EDR page, Step 7)"],
+                    ['misp_badip shrank to 1 line (log: "updated: 1 IOCs")', "The first version of fetch_and_clean.sh overwrote the list even when the MISP pull failed", "The new script writes to a temp file and aborts if the result is empty or much smaller than the current list; a manual re-run restored 1,001 lines"],
                   ].map(([a, b, c]) => (
                     <tr key={a} className="hover:bg-neutral-900/30">
                       <td className="px-4 py-2.5 font-medium text-neutral-200">{a}</td>
