@@ -89,6 +89,7 @@ export default function SocLabCapstonePage() {
           <section className="space-y-4">
             <h2 className="text-2xl font-semibold text-neutral-100 sm:text-3xl">A dashboard of my own</h2>
             <p className="text-sm font-light leading-relaxed text-neutral-300 sm:text-base">Wazuh&apos;s own dashboard is built for searching, not for answering &quot;who attacked, how, and did we stop them&quot; at a glance. I&apos;m building a small Node.js app on top of it with no external dependencies: a three-tier view (attacker, technique, affected host) with a drill-down to the raw log behind every claim. Its classification rules have 13 automated tests passing, and it only ever says &quot;blocked&quot; when a block action shows up in the log &mdash; otherwise it says &quot;not blocked,&quot; since an alert alone never proves an attack was stopped.</p>
+            <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950"><LangImage srcEn="/events/wazuh-dashboard-agents-overview.png" alt="Wazuh Dashboard's Agents page: endpoint list, status and OS, searchable but not grouped by attacker or technique" width={1500} height={843} className="h-auto w-full object-contain" /></div>
           </section>
 
           <section className="space-y-4">
