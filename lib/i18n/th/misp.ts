@@ -243,6 +243,15 @@ const misp: Dict = {
   "2wrhfn": "misp_badip เหลือ 1 บรรทัด (log: \"updated: 1 IOCs\")",
   "mn9phc": "fetch_and_clean.sh เวอร์ชันแรกเขียนทับ list แม้ตอนที่ดึงจาก MISP ไม่สำเร็จ",
   "1veu2ia": "script ใหม่เขียนลง temp file ก่อน และยกเลิกถ้าผลลัพธ์ว่างหรือเล็กกว่า list ปัจจุบันมาก การ re-run เองเรียกคืน 1,001 บรรทัด",
+  "4csz7q": "นี่ไม่ใช่ demo แบบครั้งเดียวจบ เมื่อกลับไปตรวจซ้ำวันที่ 15 ธันวาคม 2026 ซึ่งผ่านมากว่าหนึ่งเดือนหลัง exercise เดิม กฎชุดเดิมยังคงตรวจจับ IP ทดสอบของ Kali ได้อยู่: พบ 200 hit ภายใต้ rule.groups:misp/misp_action ในช่วง 30 วันที่ผ่านมา โดย 134 รายการเป็นของ IP ที่ขึ้นบัญชีไว้ตัวเดียว และ event ใน MISP ที่อยู่เบื้องหลังก็ยัง live และ published อยู่",
+  "mwl7za": "ภาพรวม dashboard ของ SOC, 15 ธันวาคม 2026",
+  "i7jc1h": "Alert ที่จับคู่กับ MISP ได้ ในช่วง 30 วันที่ผ่านมา (200 hit)",
+  "1jio4ur": "Alert เฉพาะ IP ทดสอบของ Kali (134 hit)",
+  "wb1pno": "Event ใน MISP ที่อยู่เบื้องหลัง ยัง published อยู่",
+  "dpjdds": "หน้า Threat Hunting dashboard ของ Wazuh ช่วง 30 วันที่ผ่านมา: รวม 91,490 event, 5,177 รายการอยู่ที่ level 12 ขึ้นไป ครอบคลุม linux-endpoint, win-endpoint และ wazuh-server",
+  "fbdqyz": "หน้า Events ของ Wazuh กรองด้วย rule.groups:misp หรือ rule.groups:misp_action ช่วง 30 วันที่ผ่านมา: 200 hit จาก rule ID 100500 ถึง 100516",
+  "6jz0lr": "ตัวกรองเดียวกัน แต่จำกัดเฉพาะ IP ทดสอบของ Kali 192.168.136.145: 134 hit",
+  "7l271t": "MISP event หมายเลข 2004 ชื่อ LAB - IOC test: มี 3 attribute (ไฟล์ hash SHA256, โดเมน และ IP ของ Kali) ติด tag tlp:amber กับ soc:block เผยแพร่แล้วและยัง active อยู่",
 
 };
 

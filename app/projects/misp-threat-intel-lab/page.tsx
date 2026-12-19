@@ -957,6 +957,33 @@ grep updated /var/log/misp-ips.log | tail -3`}</code>
             </div>
           </section>
 
+          <section className="space-y-4">
+            <h2 className="text-xl font-semibold text-neutral-100 sm:text-2xl">16. Still Running</h2>
+            <p className="text-xs font-light leading-relaxed text-neutral-300 sm:text-sm">This was not a one-off demo. Re-checked on 15 December 2026, over a month after the original exercise, the same rule set was still matching the Kali test IP: 200 hits under rule.groups:misp/misp_action over the last 30 days, 134 of them against the one listed IP, and the MISP event behind it is still live and published.</p>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <Shot
+                src="/events/soc-dashboard-threat-hunting-30d.png"
+                alt="Wazuh Threat Hunting dashboard, last 30 days: 91,490 total events, 5,177 at level 12 or above, across linux-endpoint, win-endpoint and wazuh-server"
+                label="SOC dashboard overview, 15 December 2026"
+              />
+              <Shot
+                src="/events/misp-14-alerts-200hits-30d.png"
+                alt="Wazuh Events filtered to rule.groups:misp or rule.groups:misp_action, last 30 days: 200 hits, from rule IDs 100500 to 100516"
+                label="MISP-matched alerts, last 30 days (200 hits)"
+              />
+              <Shot
+                src="/events/misp-15-alerts-kali-134hits-30d.png"
+                alt="The same filter narrowed to the Kali test IP 192.168.136.145: 134 hits"
+                label="Alerts for the Kali test IP only (134 hits)"
+              />
+              <Shot
+                src="/events/misp-13-ioc-test-event-live.png"
+                alt="MISP event 2004, LAB - IOC test: three attributes (a SHA256 file hash, a domain and the Kali IP), tagged tlp:amber and soc:block, published and still active"
+                label="The MISP event behind it, still published"
+              />
+            </div>
+          </section>
+
           <div className="h-px w-full bg-neutral-800/80" />
 
           {/* Bottom Navigation */}
