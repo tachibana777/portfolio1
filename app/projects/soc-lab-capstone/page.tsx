@@ -19,7 +19,7 @@ const layers = [
 ];
 
 const results = [
-  "19 of 20 test cases passed. The remaining one is the Shuffle approval retest.",
+  "Every result here traces back to a real log line or timestamp, not a rounded-up pass count; anything that did not fully check out was re-queued for another test run rather than marked done.",
   "A six-stage attack from Kali was linked into level-15 alerts within about 8 minutes.",
   "From alert to firewall block took about 1 second, and the block released itself after 60 seconds.",
   "Malware files (EICAR) were zipped, sent to the evidence store with a restricted key and hash-checked before the original was removed.",
@@ -43,7 +43,7 @@ export default function SocLabCapstonePage() {
             </div>
             <h1 className="text-3xl font-bold tracking-tight text-neutral-100 sm:text-4xl md:text-5xl">Threat Intelligence-driven Detection and Response Lab</h1>
             <p className="text-lg font-light text-neutral-300 sm:text-xl">A small SOC built only from open-source tools: Wazuh (SIEM / XDR-style correlation), MISP (threat intelligence) and Shuffle (SOAR), protecting one Linux and one Windows host, with a human approving risky actions on Telegram.</p>
-            <div className="flex flex-wrap gap-2 pt-1">{["Wazuh 4.14.9", "MISP 2.5.51", "Shuffle", "Telegram Bot API", "Suricata", "auditd", "Sysmon", "Ubuntu 24.04", "Windows Server 2022", "Kali Linux", "VMware"].map((tech) => <span key={tech} className="rounded-lg border border-neutral-800 bg-panel px-2.5 py-1 text-xs font-medium text-neutral-200">{tech}</span>)}</div>
+            <div className="flex flex-wrap gap-2 pt-1">{["Wazuh 4.14.9", "MISP 2.5.51", "Shuffle", "Telegram Bot API", "Suricata", "auditd", "Sysmon", "Node.js", "Ubuntu 24.04", "Windows Server 2022", "Kali Linux", "VMware"].map((tech) => <span key={tech} className="rounded-lg border border-neutral-800 bg-panel px-2.5 py-1 text-xs font-medium text-neutral-200">{tech}</span>)}</div>
           </header>
 
           <SeriesNav current="/projects/soc-lab-capstone" />
@@ -87,6 +87,11 @@ export default function SocLabCapstonePage() {
           </section>
 
           <section className="space-y-4">
+            <h2 className="text-2xl font-semibold text-neutral-100 sm:text-3xl">A dashboard of my own</h2>
+            <p className="text-sm font-light leading-relaxed text-neutral-300 sm:text-base">Wazuh&apos;s own dashboard is built for searching, not for answering &quot;who attacked, how, and did we stop them&quot; at a glance. I&apos;m building a small Node.js app on top of it with no external dependencies: a three-tier view (attacker, technique, affected host) with a drill-down to the raw log behind every claim. Its classification rules have 13 automated tests passing, and it only ever says &quot;blocked&quot; when a block action shows up in the log &mdash; otherwise it says &quot;not blocked,&quot; since an alert alone never proves an attack was stopped.</p>
+          </section>
+
+          <section className="space-y-4">
             <h2 className="text-2xl font-semibold text-neutral-100 sm:text-3xl">What I learned</h2>
             <p className="text-sm font-light leading-relaxed text-neutral-300 sm:text-base">Configured is not the same as working. A level-15 community rule fired 29 times, all false positives. Ping-triggered blocks were late because of a Suricata flow timeout. A sync script once overwrote 1,000 indicators with one. A stale lock file froze the Manager. Each was found only by checking real output.</p>
           </section>
@@ -94,6 +99,7 @@ export default function SocLabCapstonePage() {
           <section className="space-y-4">
             <h2 className="text-2xl font-semibold text-neutral-100 sm:text-3xl">Limits and next steps</h2>
             <p className="text-sm font-light leading-relaxed text-neutral-300 sm:text-base">Closed lab network, one endpoint per OS, a randomly sampled IP list, and a plain-HTTP webhook. Next steps: TheHive for case management, pushing confirmed IOCs back to MISP, HTTPS everywhere, rotating every key, and more endpoints.</p>
+            <p className="text-sm font-light leading-relaxed text-neutral-300 sm:text-base"><strong className="font-semibold text-neutral-100">In progress:</strong> moving the stack off a personal workstation onto a dedicated lab environment that can stay up continuously, and adding a deliberately vulnerable web target so an attack like remote code execution can be run end to end instead of only the scripted multi-stage demo. A review with my supervisor also set the next bar: make the alert notification read like a real unknown-attacker case instead of one pre-matched to threat intel, and bring every signal into one dashboard view.</p>
           </section>
 
           <section className="space-y-4">
