@@ -47,7 +47,6 @@ export function ReadFirst({ part, intro, image, afterImage, checklist, learn, li
 const links = [
   ["/projects/start-here", "Start here"],
   ["/projects/misp-threat-intel-lab", "MISP"],
-  ["/projects/wazuh-edr-lab", "EDR"],
   ["/projects/wazuh-xdr-lab", "XDR"],
   ["/projects/wazuh-soar-lab", "SOAR"],
   ["/projects/soc-lab-capstone", "Capstone"],
