@@ -43,18 +43,18 @@ export default function SocLabCapstonePage() {
             </div>
             <h1 className="text-3xl font-bold tracking-tight text-neutral-100 sm:text-4xl md:text-5xl">Threat Intelligence-driven Detection and Response Lab</h1>
             <p className="text-lg font-light text-neutral-300 sm:text-xl">A small SOC built only from open-source tools: Wazuh (SIEM / XDR-style correlation), MISP (threat intelligence) and Shuffle (SOAR), protecting one Linux and one Windows host, with a human approving risky actions on Telegram.</p>
-            <div className="flex flex-wrap gap-2 pt-1">{["Wazuh 4.14.9", "MISP 2.5.51", "Shuffle", "Telegram Bot API", "Suricata", "auditd", "Sysmon", "Node.js", "Ubuntu 24.04", "Windows 10", "Kali Linux", "VMware"].map((tech) => <span key={tech} className="rounded-lg border border-neutral-800 bg-panel px-2.5 py-1 text-xs font-medium text-neutral-200">{tech}</span>)}</div>
+            <div className="flex flex-wrap gap-2 pt-1">{["Wazuh 4.14.9", "MISP 2.5.51", "Shuffle", "Telegram Bot API", "Suricata", "auditd", "Sysmon", "Node.js", "Ubuntu 24.04", "Windows Server 2022", "Kali Linux", "VMware"].map((tech) => <span key={tech} className="rounded-lg border border-neutral-800 bg-panel px-2.5 py-1 text-xs font-medium text-neutral-200">{tech}</span>)}</div>
           </header>
 
           <SeriesNav current="/projects/soc-lab-capstone" />
 
           <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950">
             <LangImage
-              srcEn="/events/diagram-06-soc-lab-architecture-en.png"
-              srcTh="/events/diagram-06-soc-lab-architecture-th.png"
+              srcEn="/events/diagram-08-soc-lab-flow-en.svg"
+              srcTh="/events/diagram-08-soc-lab-flow-th.png"
               alt="Six-VM SOC lab: MISP feeds Wazuh, two endpoints report in, and Shuffle asks a human on Telegram"
-              width={6442}
-              height={2163}
+              width={1500}
+              height={1080}
               className="h-auto w-full object-contain"
             />
           </div>

@@ -1,0 +1,101 @@
+<svg viewBox="0 0 1500 1080" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>SOC lab architecture (network 192.168.136.0/24)</title>
+<desc>misp-server feeds Wazuh with IOCs every 6 hours; Wazuh correlates events from linux-endpoint and win-endpoint, runs Active Response, and hands confirmed cases to Shuffle, which checks MISP again and messages a Telegram bot. kali-attacker simulates attacks against both endpoints.</desc>
+<rect width="1500" height="1080" fill="#ffffff"/>
+<text x="750" y="34" text-anchor="middle" font-size="30" font-weight="700" fill="#0F4761">SOC lab architecture (network 192.168.136.0/24)</text>
+
+<rect x="60" y="130" width="360" height="180" rx="14" fill="#EAF3F7" stroke="#0F4761" stroke-width="2.5"/>
+<text x="240" y="162" text-anchor="middle" font-size="24" font-weight="700" fill="#0F4761">misp-server</text>
+<text x="240" y="194" text-anchor="middle" font-size="19" fill="#1E1E1E">192.168.136.149</text>
+<text x="240" y="220" text-anchor="middle" font-size="19" fill="#1E1E1E">MISP 2.5.53 (threat intelligence)</text>
+<text x="240" y="246" text-anchor="middle" font-size="19" fill="#1E1E1E">IOC source (domain / IP / hash)</text>
+
+<rect x="570" y="130" width="360" height="180" rx="14" fill="#FFF6D6" stroke="#B26A00" stroke-width="2.5"/>
+<text x="750" y="162" text-anchor="middle" font-size="24" font-weight="700" fill="#B26A00">wazuh-server</text>
+<text x="750" y="194" text-anchor="middle" font-size="19" fill="#1E1E1E">192.168.136.150</text>
+<text x="750" y="220" text-anchor="middle" font-size="19" fill="#1E1E1E">Manager + Indexer + Dashboard</text>
+<text x="750" y="246" text-anchor="middle" font-size="19" fill="#1E1E1E">CDB list - custom rules - Active Response</text>
+
+<rect x="1080" y="130" width="360" height="180" rx="14" fill="#EAF3F7" stroke="#0F4761" stroke-width="2.5"/>
+<text x="1260" y="162" text-anchor="middle" font-size="24" font-weight="700" fill="#0F4761">shuffler-soar</text>
+<text x="1260" y="194" text-anchor="middle" font-size="19" fill="#1E1E1E">192.168.136.152</text>
+<text x="1260" y="220" text-anchor="middle" font-size="19" fill="#1E1E1E">Shuffle (Docker) - workflow Soc_Alert</text>
+<text x="1260" y="246" text-anchor="middle" font-size="19" fill="#1E1E1E">Checks MISP - formats message - notifies</text>
+
+<rect x="1080" y="430" width="360" height="120" rx="14" fill="#EEF6EE" stroke="#2E7D32" stroke-width="2.5"/>
+<text x="1260" y="466" text-anchor="middle" font-size="24" font-weight="700" fill="#2E7D32">Telegram bot</text>
+<text x="1260" y="498" text-anchor="middle" font-size="19" fill="#1E1E1E">SOC group (soclab_alert_ics2rrr_bot)</text>
+<text x="1260" y="524" text-anchor="middle" font-size="19" fill="#1E1E1E">Bot API over HTTPS</text>
+
+<rect x="60" y="700" width="400" height="200" rx="14" fill="#F4F4FA" stroke="#0F4761" stroke-width="2.5"/>
+<text x="260" y="732" text-anchor="middle" font-size="24" font-weight="700" fill="#0F4761">linux-endpoint</text>
+<text x="260" y="764" text-anchor="middle" font-size="18" fill="#1E1E1E">192.168.136.151 - Ubuntu 24.04</text>
+<text x="260" y="790" text-anchor="middle" font-size="18" fill="#1E1E1E">Wazuh Agent 4.14.10</text>
+<text x="260" y="816" text-anchor="middle" font-size="18" fill="#1E1E1E">group linux-endpoints</text>
+<text x="260" y="842" text-anchor="middle" font-size="18" fill="#1E1E1E">Suricata - auditd - FIM - iptables - hosts</text>
+
+<rect x="1040" y="700" width="400" height="200" rx="14" fill="#F4F4FA" stroke="#0F4761" stroke-width="2.5"/>
+<text x="1240" y="732" text-anchor="middle" font-size="24" font-weight="700" fill="#0F4761">win-endpoint</text>
+<text x="1240" y="764" text-anchor="middle" font-size="18" fill="#1E1E1E">192.168.136.147 - Windows 10 22H2</text>
+<text x="1240" y="790" text-anchor="middle" font-size="18" fill="#1E1E1E">Wazuh Agent 4.14.10</text>
+<text x="1240" y="816" text-anchor="middle" font-size="18" fill="#1E1E1E">group windows-endpoints</text>
+<text x="1240" y="842" text-anchor="middle" font-size="18" fill="#1E1E1E">Sysmon - FIM - Windows Firewall - hosts</text>
+
+<rect x="570" y="740" width="360" height="140" rx="14" fill="#FDECEA" stroke="#C00000" stroke-width="2.5"/>
+<text x="750" y="772" text-anchor="middle" font-size="24" font-weight="700" fill="#C00000">kali-attacker</text>
+<text x="750" y="804" text-anchor="middle" font-size="19" fill="#1E1E1E">192.168.136.145</text>
+<text x="750" y="830" text-anchor="middle" font-size="19" fill="#1E1E1E">Simulated attacker (ssh, smbclient)</text>
+<text x="750" y="856" text-anchor="middle" font-size="19" fill="#1E1E1E">Listed in MISP as a test IOC</text>
+
+<line x1="570" y1="200" x2="426" y2="200" stroke="#0F4761" stroke-width="4"/>
+<polygon points="420,200 432,194 432,206" fill="#0F4761"/>
+<text x="495" y="178" text-anchor="middle" font-size="18" fill="#0F4761">HTTPS restSearch</text>
+<text x="495" y="226" text-anchor="middle" font-size="16" fill="#5A5A5A">every 6h (MISP auth key)</text>
+
+<line x1="930" y1="200" x2="1074" y2="200" stroke="#0F4761" stroke-width="4"/>
+<polygon points="1080,200 1068,194 1068,206" fill="#0F4761"/>
+<text x="1005" y="178" text-anchor="middle" font-size="18" fill="#0F4761">HTTP webhook :3001</text>
+<text x="1005" y="226" text-anchor="middle" font-size="16" fill="#5A5A5A">group misp_action</text>
+
+<polyline points="1180,130 1180,92 246,92" fill="none" stroke="#0F4761" stroke-width="4"/>
+<line x1="240" y1="92" x2="240" y2="126" stroke="#0F4761" stroke-width="4"/>
+<polygon points="240,130 234,118 246,118" fill="#0F4761"/>
+<rect x="520" y="78" width="460" height="26" fill="#ffffff"/>
+<text x="750" y="97" text-anchor="middle" font-size="18" fill="#0F4761">Shuffle looks up the IOC in MISP: HTTPS restSearch</text>
+
+<line x1="1260" y1="310" x2="1260" y2="424" stroke="#2E7D32" stroke-width="4"/>
+<polygon points="1260,430 1254,418 1266,418" fill="#2E7D32"/>
+<text x="1355" y="375" text-anchor="middle" font-size="18" fill="#2E7D32">HTTPS sendMessage</text>
+
+<line x1="230" y1="700" x2="610" y2="320" stroke="#467086" stroke-width="3"/>
+<polygon points="617,312 608,322 622,326" fill="#467086"/>
+<line x1="1100" y1="700" x2="890" y2="320" stroke="#467086" stroke-width="3"/>
+<polygon points="883,312 878,326 893,322" fill="#467086"/>
+<rect x="340" y="500" width="180" height="50" fill="#ffffff"/>
+<text x="430" y="518" text-anchor="middle" font-size="17" fill="#467086">agent sends events</text>
+<text x="430" y="542" text-anchor="middle" font-size="15" fill="#5A5A5A">TCP 1514 / 1515</text>
+<text x="60" y="918" font-size="16" fill="#5A5A5A">Ports 1514/1515 are Wazuh&#8217;s documented defaults (not yet confirmed with ss/netstat in this lab).</text>
+
+<line x1="700" y1="310" x2="345" y2="693" stroke="#B26A00" stroke-width="3" stroke-dasharray="10 8"/>
+<polygon points="338,700 346,688 356,698" fill="#B26A00"/>
+<line x1="800" y1="310" x2="1135" y2="693" stroke="#B26A00" stroke-width="3" stroke-dasharray="10 8"/>
+<polygon points="1142,700 1132,696 1136,686" fill="#B26A00"/>
+<rect x="640" y="424" width="240" height="56" fill="#ffffff"/>
+<text x="760" y="444" text-anchor="middle" font-size="19" font-weight="700" fill="#B26A00">Active Response</text>
+<text x="760" y="468" text-anchor="middle" font-size="16" fill="#B26A00">Blocks IP/domain, or collects evidence then deletes the file</text>
+
+<line x1="570" y1="810" x2="466" y2="810" stroke="#C00000" stroke-width="3" stroke-dasharray="8 6"/>
+<polygon points="460,810 472,804 472,816" fill="#C00000"/>
+<line x1="930" y1="810" x2="1034" y2="810" stroke="#C00000" stroke-width="3" stroke-dasharray="8 6"/>
+<polygon points="1040,810 1028,804 1028,816" fill="#C00000"/>
+
+<rect x="60" y="960" width="1380" height="60" rx="4" fill="none" stroke="#467086" stroke-width="1.5"/>
+<line x1="80" y1="990" x2="150" y2="990" stroke="#0F4761" stroke-width="4"/>
+<text x="160" y="996" font-size="18" fill="#5A5A5A">Communication seen in evidence/scripts</text>
+<line x1="540" y1="990" x2="610" y2="990" stroke="#B26A00" stroke-width="3"/>
+<text x="620" y="996" font-size="18" fill="#5A5A5A">Response (Active Response)</text>
+<line x1="920" y1="990" x2="990" y2="990" stroke="#C00000" stroke-width="3"/>
+<text x="1000" y="996" font-size="18" fill="#5A5A5A">Simulated attack</text>
+
+<text x="1440" y="1050" text-anchor="end" font-size="16" fill="#5A5A5A">Illustration, built from environment notes - not a screenshot</text>
+</svg>
