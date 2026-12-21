@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 
-const ANIME_IMAGE = "/anime.jpg";
+const ANIME_IMAGE = "/chibi.webp";
 const REAL_IMAGE = "/profile.jpg";
 const GRID_SIZE = 8;
 const TILE_COUNT = GRID_SIZE * GRID_SIZE;
