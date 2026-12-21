@@ -58,6 +58,7 @@ const home: Dict = {
   xuk92h: "การแบ่งหน้า",
   "1e2q7u8": "ไปที่หน้า 1",
   "1ewp0x5": "ไปที่หน้า 2",
+  "1empf86": "ไปที่หน้า 3",
   "13pmd06": "สร้าง virtual SOC lab ด้วย Splunk Enterprise เพื่อรวบรวมและวิเคราะห์ log การยืนยันตัวตนและ firewall ของ Ubuntu ตรวจจับการ brute-force SSH และการ port scan ที่น่าสงสัย investigate security event และแสดงผลผ่าน monitoring dashboard พร้อมระบบแจ้งเตือน (alert)",
   "1f4vdl1": "กำลังดำเนินการ",
   "ylo5nk": "ปฏิบัติงานด้าน penetration testing และวิจัย offensive security โดยเน้นการค้นหาช่องโหว่ network reconnaissance, exploitation technique และการประเมินความปลอดภัยเชิงปฏิบัติ",

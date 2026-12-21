@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeft, Shield, Download, CheckCircle2, AlertTriangle } from "lucide-react";
+import { ChevronLeft, Shield, CheckCircle2, AlertTriangle } from "lucide-react";
 import { PageShell } from "@/components/layout";
 import { Reveal } from "@/components/ui";
 import { SeriesNav } from "@/components/projects/ReadFirst";
@@ -161,16 +161,6 @@ export default function SocLabCapstonePage() {
               <li><strong className="font-semibold text-neutral-100">Next:</strong> TheHive for case management, pushing confirmed IOCs back to MISP as Sightings, HTTPS everywhere, rotating every key, and more endpoints.</li>
             </ul>
             <p className="mt-3 text-sm font-light leading-relaxed text-neutral-300"><strong className="font-semibold text-neutral-100">In progress:</strong> moving the stack off a personal workstation onto a dedicated lab environment that can stay up continuously. A deliberately vulnerable web host is already enrolled as a monitored endpoint, so an attack like remote code execution can be run end to end next, instead of only the scripted test cases above. A review with my supervisor also set the next bar: make the alert notification read like a real unknown-attacker case instead of one pre-matched to threat intel, and bring every signal into one dashboard view.</p>
-          </section>
-
-          <section className="space-y-4">
-            <h2 className={h2}>Downloads</h2>
-            <div className="flex flex-wrap items-center gap-3">
-              <a href="/downloads/SIEM-XDR-Wazuh-MISP-manual-v3-TH.pdf" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-sky-800 bg-sky-950/40 px-4 py-2 text-sm font-medium text-sky-200 transition hover:bg-sky-900/50">
-                <Download size={16} /> Manual (TH, PDF)
-              </a>
-              <span className="text-xs font-light text-neutral-500">Scripts (siem-xdr-lab) and slides: coming soon</span>
-            </div>
           </section>
 
           <div className="flex items-center justify-between border-t border-neutral-800/80 pt-6">
