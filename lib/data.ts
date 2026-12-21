@@ -11,51 +11,15 @@ export const projects: Project[] = [
 ];
 export const experiences: Experience[] = [
   {
-    date: "Nov 2026",
-    title: "Wazuh SOAR Lab: Shuffle, MISP Check and Approval",
-    company: "Blue Team & SOAR",
+    date: "Nov 2026 – Feb 2027 (in progress)",
+    title: "Cooperative Education: MISP-Driven Threat Detection & Response",
+    company: "Blue Team · Threat Intelligence, XDR & SOAR",
     location: "National Cyber Security Agency (NCSA)",
     bullets: [
-      "Built a Shuffle (Docker) playbook that receives Wazuh alerts (rules 100500, 100510, 100511, 100520, 100521, 100530, 100540) through a webhook and checks the source IP against MISP.",
-      "Blocked IPs listed in MISP automatically through the Wazuh API, asked a person to approve or decline when the IP was unknown, and released each block after 60 seconds with a delay node.",
-      "Applied least privilege with a Wazuh API user limited to active-response on one agent and a read-only MISP key, and kept the allowlist in the block script so a wrong decision cannot cut the lab off.",
-      "Added rules 100601 to 100603 so the SOAR case (blocked, pending, unblocked) shows on the Wazuh dashboard, and found why Wazuh's own timeout did not release blocks (the scripts did not answer the check_keys handshake); fixed and re-tested on 16 November 2026."
-    ]
-  },
-  {
-    date: "Nov 2026",
-    title: "Wazuh XDR-style Correlation Lab",
-    company: "Blue Team & XDR",
-    location: "National Cyber Security Agency (NCSA)",
-    bullets: [
-      "Built an XDR-style pipeline that links Suricata network data, auditd and FIM endpoint data, and SSH login logs into six Wazuh correlation rules plus an outbound IOC rule (100110).",
-      "Used if_matched_sid, frequency and timeframe to detect brute force then success, persistence after login, /tmp execution then C2 callback, and listed-domain query then execution.",
-      "Tested every rule with wazuh-logtest including negative cases, then ran a six-stage attack from Kali in about eight minutes where each stage raised its own alert.",
-      "Found and fixed a rule-ordering gap (100500 hiding 100520) with a new child rule 100521, and documented correlation limits such as src_ip versus srcip."
-    ]
-  },
-  {
-    date: "Nov 2026",
-    title: "Wazuh EDR Lab: Hash Response, Evidence, Auditd, Isolation",
-    company: "Blue Team & EDR",
-    location: "National Cyber Security Agency (NCSA)",
-    bullets: [
-      "Built an open-source EDR on a Wazuh endpoint that detects known malware by SHA256 using a list of about 26,600 SHA256 hashes imported from MISP (26,618 lines) and rule 100200.",
-      "Wrote a response script that preserves evidence (hash, metadata, password-protected zip, verified copy on the Manager over a restricted SSH key) before deleting or quarantining a file.",
-      "Added auditd execution and persistence rules (100400, 100410-100413), IP and domain blocking with allowlists and an automatic release timeout (it worked only after a script fix, re-tested on 16 November 2026), and a read-only triage script.",
-      "Implemented reversible host isolation with automatic release and documented fixes for symlink false positives, key permissions and timer accuracy."
-    ]
-  },
-  {
-    date: "Nov 2026",
-    title: "MISP Threat Intelligence Sharing Lab",
-    company: "Blue Team & Threat Intelligence",
-    location: "National Cyber Security Agency (NCSA)",
-    bullets: [
-      "Deployed two MISP 2.5.51 instances on Ubuntu 24.04.5 via VMware to simulate threat intelligence sharing between NCSA and ORGNAME.",
-      "Configured RBAC, organizations, and Sync User accounts with API key authentication, then set up bidirectional Push & Pull sync and monitored it through the Jobs queue.",
-      "Pulled 37,005 indicators through the MISP restSearch API, cleaned them, and built a Wazuh CDB list with level-12 rule 100100 matching Suricata flow data.",
-      "Reviewed OSINT feeds, TLP, and MITRE ATT&CK tagged events; verified the full MISP to Wazuh alert chain with a simulated Kali scan."
+      "Built a single-organisation MISP threat-intelligence store (default organisation renamed to SOC) with two read-only API users and a hand-published test event tagged soc:block, feeding Wazuh through a script that rebuilds four CDB lists every six hours.",
+      "Wrote eleven Wazuh correlation rules (100500-100509, 100516) across a Linux and a Windows endpoint that match live telemetry against those lists, wired to three Active Response scripts that block, sinkhole or remove the confirmed threat automatically on the endpoint that raised the alert - one detection-and-response layer, no separate EDR stage, no human approval step.",
+      "Built a Shuffle (Docker) playbook that receives six confirmation rules (100510-100515) through a webhook, re-checks the indicator in MISP, and reports the real outcome to Telegram - notify-only, by design.",
+      "Re-verified the full chain across all seven end-to-end test cases on 14-15 December 2026: 91,490 Wazuh events and 5,177 level-12+ alerts in 30 days, 200 MISP-matched alerts, 7 of 7 cases reproduced."
     ]
   },
   {
