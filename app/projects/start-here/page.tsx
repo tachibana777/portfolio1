@@ -7,9 +7,9 @@ import { ZoomImage } from "@/components/ui/ZoomImage";
 import { SeriesNav } from "@/components/projects/ReadFirst";
 
 export const metadata = {
-  title: "Start Here: Build a Threat Intelligence, EDR, XDR and SOAR Lab at Home | Kritsada Hongpatsa",
+  title: "Start Here: Build a Threat Intelligence, XDR and SOAR Lab at Home | Kritsada Hongpatsa",
   description:
-    "One small VMware lab, four layers. Why each one exists, how they differ, how they work together, and the order to build them so nothing surprises you.",
+    "One small VMware lab, three layers: MISP, XDR and SOAR. Why each one exists, how they work together, and the order to build them so nothing surprises you.",
 };
 
 const code = "text-sky-300";
@@ -37,45 +37,36 @@ function Table({ head, rows, mono = 0 }: { head: string[]; rows: ReactNode[][]; 
   );
 }
 
-const terms = [
-  ["EDR", "Records and acts on one host: processes, files, logins, persistence; can contain a host", "File monitoring, a hash list, block scripts", "auditd, persistence rules, quarantine, a triage script, host isolation"],
-  ["XDR", "Several kinds of source, correlated", "One rule at a time", "Correlation rules linking network, login and endpoint signals"],
-  ["SOAR", "A playbook that enriches, decides, acts and asks a human", "Nothing", "Shuffle: MISP check, approval, block and timed release"],
-];
-
 const parts = [
-  [<Link key="m" href="/projects/misp-threat-intel-lab" className={a}>MISP</Link>, "A threat-intelligence platform: a database and sharing hub for IOCs", "Lists of bad IPs, domains and hashes that Wazuh can match", "It stores intelligence; it detects nothing on your hosts", "misp-intel"],
-  [<Link key="e" href="/projects/wazuh-edr-lab" className={a}>EDR</Link>, "Software on the host that records what happens and can respond", "Alerts for known-bad files, programs run from /tmp, persistence changes; evidence, blocking, quarantine, isolation", "Sees one host in depth; weak on the wider picture", "misp-endpoint, wazuh-manager"],
-  [<Link key="x" href="/projects/wazuh-xdr-lab" className={a}>XDR</Link>, "EDR plus other sources, with correlation", "Alerts like \"a listed IP, then a login, then a persistence change\"", "Needs good sources; detects but does not act (on purpose)", "wazuh-manager"],
-  [<Link key="s" href="/projects/wazuh-soar-lab" className={a}>SOAR</Link>, "Automation that runs a playbook when an alert arrives", "A decision after the alert: ask MISP, block if confirmed, ask a person if not, release", "Detects nothing itself; it acts on what the others found", "soar-shuffle"],
+  [<Link key="m" href="/projects/misp-threat-intel-lab" className={a}>MISP</Link>, "A threat-intelligence platform: stores indicators with context", "A CDB list Wazuh can match against, rebuilt every six hours", "It stores intelligence; it detects nothing on your hosts"],
+  [<Link key="x" href="/projects/wazuh-xdr-lab" className={a}>XDR</Link>, "Correlation rules that join MISP intelligence with endpoint and network telemetry, on Linux and Windows, then respond", "An alert the moment a listed indicator shows up, followed automatically by a block, a sinkhole, or evidence-then-delete", "Detects and acts in one layer — there is no separate detection-only stage behind it"],
+  [<Link key="s" href="/projects/wazuh-soar-lab" className={a}>SOAR</Link>, "A Shuffle playbook that runs the moment Wazuh's webhook fires", "A Telegram message naming the host, the indicator and what Active Response already did", "Detects and acts on nothing itself; it only reports what XDR already decided"],
 ];
 
 const vms = [
-  ["misp-intel", "MISP", "Ubuntu 24.04.5", "2", "1.9 GB", "96 GB"],
-  ["wazuh-manager", "Wazuh server, rules, API, dashboard", "Ubuntu 24.04.5", "4", "7.7 GB", "77 GB"],
-  ["misp-endpoint", "Protected host: agent, Suricata, auditd, scripts", "Ubuntu 24.04.5", "2", "1.9 GB", "96 GB"],
-  ["soar-shuffle", "Shuffle (Docker)", "Ubuntu 24.04.5", "4", "7.7 GB", "77 GB"],
-  ["Kali", "Attacker", "Kali Linux", "not recorded", "not recorded", "not recorded"],
+  ["misp", "MISP 2.5.53, IOC store", "Ubuntu Server 24.04 LTS", "2", "3 GB", "60 GB", "192.168.136.149"],
+  ["wazuh-server", "Manager + Indexer + Dashboard (all-in-one)", "Ubuntu Server 24.04 LTS", "2", "6 GB", "100 GB", "192.168.136.150"],
+  ["linux-endpoint", "Wazuh Agent, auditd, Suricata", "Ubuntu Server 24.04 LTS", "1", "2 GB", "60 GB", "192.168.136.151"],
+  ["win-endpoint", "Wazuh Agent, Sysmon", "Windows 10 Pro 22H2", "1", "3 GB", "80 GB", "192.168.136.147"],
+  ["shuffler-soar", "Shuffle (Docker Compose)", "Ubuntu Server 24.04 LTS", "2", "6 GB", "100 GB", "192.168.136.152"],
+  ["kali-attacker", "Attacker box for the test cases", "Kali Linux 2026.2", "1", "2 GB", "80 GB", "192.168.136.145"],
 ];
 
 const stages = [
-  ["0. Foundation", "Five VMs, fixed IPs, snapshots", "Every VM reaches the others; you have a snapshot"],
-  ["1. MISP", "Share IOCs; pull IPs by script; build a Wazuh list; detect with Suricata", "Kali pings the endpoint and rule 100100 appears on the dashboard"],
-  ["2. EDR", "Hash detection, evidence, delete or quarantine, block IP/domain, auditd, persistence rules, triage, isolation", "EICAR is detected and removed; auditctl -l shows three tmp_exec rules"],
-  ["3. XDR", "Correlation rules and a final exercise", "A multi-step attack from Kali gives a readable story of alerts"],
-  ["4. SOAR", "Shuffle playbook", "A listed IP is blocked, then released about 60 seconds later; the case shows on the dashboard"],
+  ["0. Foundation", "Six VMs, fixed IPs, snapshots", "Every VM reaches the others; you have a snapshot"],
+  ["1. MISP", "Rename the default organisation, add two read-only API users, publish one real test event tagged soc:block", "misp2wazuh.sh rebuilds all four CDB lists without a manual step"],
+  ["2. XDR", "Eleven detection rules (100500–100509, 100516) across both endpoints, six confirmation rules (100510–100515), three response scripts", "All seven end-to-end test cases reproduce, on the correct endpoint"],
+  ["3. SOAR", "A Shuffle webhook that looks up the confirmed action in MISP and sends one Telegram message per case", "The Telegram message matches the alert that triggered it, every time"],
+  ["4. Capstone", "Run every test case again from a clean snapshot and trace each one end to end", "7 of 7 cases reproduce; every number traces back to a real log line"],
 ];
 
 const numbers = [
-  ["MISP events", "1,682"],
-  ["IP attributes flagged for detection in MISP", "39,785 (29,738 destination + 10,047 source)"],
-  ["Lines in misp_badip", "1,001 (1,000 random sample + one test IP)"],
-  ["Lines in malware_hashes", "26,618 (26,617 from MISP + one EICAR test hash)"],
-  ["Rule 100100 alerts, 6 to 12 Nov", "1,115"],
-  ["Rule 100200 (known-bad hash)", "19"],
-  ["EDR rules 100400 to 100413", "18 alerts (100400 ×3, 100410 ×3, 100411 ×3, 100412 ×1, 100413 ×8)"],
-  ["XDR rules", <>100500 ×3, 100510 ×3, 100520 ×1, 100521 ×1, 100530 ×6, 100540 ×2; <strong className={strong}>100511 never fired</strong></>],
-  ["SOAR rules 100601 / 100602 / 100603", "3 / 1 / 2"],
+  ["MISP CDB lists (this lab)", "misp-ip 6 entries, misp-sha256 1 entry, misp-md5 0 (by design), misp-domain not recorded"],
+  ["Wazuh events, last 30 days", "91,490 total, 5,177 at level 12 or above"],
+  ["Alerts matching rule.groups:misp or misp_action, last 30 days", "200, of which 134 are the Kali test IP alone"],
+  ["Detection rules", "100500–100509, 100516 (11 rules, across linux-endpoint and win-endpoint)"],
+  ["Confirmation rules forwarded to Shuffle", "100510–100515 (6 rules)"],
+  ["End-to-end test cases reproduced", "7 of 7, re-verified 14–15 December 2026"],
 ];
 
 export default function StartHerePage() {
@@ -90,116 +81,107 @@ export default function StartHerePage() {
               <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-700 bg-neutral-900/90 px-3 py-1 text-xs font-mono font-medium text-sky-400"><Shield size={12} /> Blue Team</span>
               <span className="rounded-full border border-neutral-800 bg-neutral-900/50 px-3 py-1 text-xs font-mono text-neutral-400">Personal Cybersecurity Home Lab</span>
             </div>
-            <h1 className="text-3xl font-bold tracking-tight text-neutral-100 sm:text-4xl md:text-5xl">Start Here: Build a Threat Intelligence, EDR, XDR and SOAR Lab at Home</h1>
-            <p className="text-lg font-light text-neutral-300 sm:text-xl">One small VMware lab, four layers. Why each one exists, how they differ, how they work together, and the order to build them so nothing surprises you</p>
-            <div className="flex flex-wrap gap-2 pt-1">{["Threat Intelligence", "SIEM", "EDR", "XDR", "SOAR", "MISP 2.5.51", "Wazuh 4.14.9", "Suricata 8.0.8", "auditd", "iptables", "Shuffle", "Ubuntu 24.04", "Kali Linux", "VMware"].map((tech) => <span key={tech} className="rounded-lg border border-neutral-800 bg-panel px-2.5 py-1 text-xs font-medium text-neutral-200">{tech}</span>)}</div>
-            <p className="text-xs font-light text-neutral-400 sm:text-sm">Built and tested on a private VMware lab between 5 and 16 November 2026. Commands, IPs and outputs are shown as they were. Secrets (API keys, passwords, tokens, webhook URL) are never printed.</p>
+            <h1 className="text-3xl font-bold tracking-tight text-neutral-100 sm:text-4xl md:text-5xl">Start Here: Build a Threat Intelligence, XDR and SOAR Lab at Home</h1>
+            <p className="text-lg font-light text-neutral-300 sm:text-xl">One small VMware lab, three layers: MISP, XDR and SOAR. Why each one exists, how they work together, and the order to build them so nothing surprises you.</p>
+            <div className="flex flex-wrap gap-2 pt-1">{["Threat Intelligence", "SIEM", "XDR", "SOAR", "MISP 2.5.53", "Wazuh 4.14.10", "Suricata", "Sysmon", "Shuffle", "Ubuntu 24.04", "Windows 10 Pro 22H2", "Kali Linux", "VMware"].map((tech) => <span key={tech} className="rounded-lg border border-neutral-800 bg-panel px-2.5 py-1 text-xs font-medium text-neutral-200">{tech}</span>)}</div>
+            <p className="text-xs font-light text-neutral-400 sm:text-sm">Built on a private VMware lab in November 2026, extended with a Windows endpoint and re-verified on 14–15 December 2026. Commands, IPs and outputs are shown as they were. Secrets (API keys, passwords, tokens, webhook URLs) are never printed.</p>
           </header>
+
+          <div className="rounded-xl border border-sky-900/50 bg-sky-950/20 p-4 text-sm font-light text-neutral-300">
+            <strong className="font-semibold text-sky-300">Three layers, not four.</strong> An earlier version of this page treated EDR and XDR as separate stages, and described SOAR as asking a person to approve unclear blocks. Neither matches the real build: detection and response run through the same Wazuh correlation rules on both platforms (there is no separate EDR stage), and Shuffle only reports what Active Response has already done — there is no approval step. This page now matches the three pages it points to.
+          </div>
 
           <SeriesNav current="/projects/start-here" />
 
           <section className="space-y-4">
             <h2 className={h2}>1. Why I built this</h2>
-            <p className={p}>The lab started as a three-step assignment from a mentor, modelled on how a national cyber agency works with its customers: the central team collects threat intelligence and shares it, and the customer&apos;s systems act on it.</p>
-            <ol className="list-decimal space-y-2 pl-5 text-sm font-light leading-relaxed text-neutral-300 sm:text-base">
-              <li><strong className={strong}>MISP to MISP.</strong> Two MISP servers exchange indicators of compromise (IOCs).</li>
-              <li><strong className={strong}>MISP → Wazuh Manager → Endpoint ← Attacker.</strong> Turn the indicators into a list and raise an alert whenever a listed IP touches the endpoint.</li>
-              <li><strong className={strong}>Simulated malware download.</strong> Collect the evidence as a zip, ship it to the Manager, delete the malware automatically, and block bad IPs and domains.</li>
-            </ol>
-            <p className={p}>After step 3 I had a SIEM with threat intelligence and scripted response. Then an honest question: <strong className={strong}>&quot;is this EDR, XDR or SOAR yet, and if not, what is missing?&quot;</strong> Each term was compared with what already existed, and the gaps became the plan:</p>
-            <Table head={["Term", "What it needs", "What the lab had after step 3", "What I added"]} rows={terms} />
+            <p className={p}>The lab grew out of real Cooperative Education work at the National Cyber Security Agency (NCSA), modelled on how a national cyber agency shares threat intelligence with the systems that act on it: one place collects and tags indicators, and the systems downstream match against them and respond. Rather than stop at a single detection rule, I built out the full chain and re-verified every claim against a live log line before writing it down.</p>
+            <p className={p}>Three layers do three different jobs, and each depends on the one before it:</p>
+            <Table head={["Part", "What it is", "What you get", "How it differs"]} rows={parts} />
+            <p className={p}><strong className={strong}>MISP knows, XDR correlates and acts, SOAR reports.</strong> They are layers, not rivals — remove one and the next has less to work with.</p>
           </section>
 
           <section className="space-y-4">
             <h2 className={h2}>2. The big picture</h2>
             <div className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950">
-              <ZoomImage src="/events/diagram-01-big-picture.png" alt="How the five machines and four layers connect" width={1568} height={556} className="h-auto w-full object-contain" />
+              <ZoomImage src="/events/diagram-08-soc-lab-flow-en.svg" alt="MISP feeds Wazuh with IOCs every 6 hours; Wazuh correlates events from linux-endpoint and win-endpoint, runs Active Response, and hands confirmed cases to Shuffle, which checks MISP again and messages a Telegram bot. kali-attacker simulates attacks against both endpoints." width={1500} height={1080} className="h-auto w-full object-contain" />
             </div>
             <p className={p}>Read it from the left:</p>
             <ul className="list-disc space-y-2 pl-5 text-sm font-light leading-relaxed text-neutral-300 sm:text-base">
-              <li><strong className={strong}>MISP</strong> (<code className={code}>misp-intel</code>) holds the intelligence: bad IPs, domains and file hashes.</li>
-              <li>A cron script turns that into <strong className={strong}>lists</strong> on the Wazuh Manager. <strong className={strong}>Rules</strong> compare live events to the lists.</li>
-              <li>The <strong className={strong}>endpoint</strong> (<code className={code}>misp-endpoint</code>) produces the events: Suricata sees the network, auditd and file monitoring see the host, and the Wazuh agent ships it all to the Manager.</li>
-              <li><strong className={strong}>Kali</strong> attacks the endpoint so there is something to detect.</li>
-              <li>When a correlation rule fires, the Manager sends the alert to <strong className={strong}>Shuffle</strong> (SOAR). Shuffle asks MISP &quot;is this IP known?&quot;, then blocks, or asks a person.</li>
+              <li><strong className={strong}>MISP</strong> (<code className={code}>misp</code>) holds the intelligence: IPs, domains and file hashes tagged <code className={code}>soc:block</code>.</li>
+              <li>A script on <strong className={strong}>wazuh-server</strong> rebuilds four CDB lists from MISP every six hours. Correlation rules compare live events to those lists.</li>
+              <li>Both endpoints (<code className={code}>linux-endpoint</code>, <code className={code}>win-endpoint</code>) produce the events: Suricata and auditd on Linux, Sysmon on Windows, both shipped to the Manager by the Wazuh agent.</li>
+              <li><strong className={strong}>kali-attacker</strong> runs the test cases so there is something real to detect.</li>
+              <li>When a rule confirms a match, <strong className={strong}>Active Response</strong> blocks the IP, sinkholes the domain, or saves evidence and removes the file — automatically, on the endpoint that raised the alert.</li>
+              <li>Six confirmation rules report that outcome to <strong className={strong}>Shuffle</strong> (SOAR), which looks the indicator up in MISP again and sends one Telegram message naming the host, the rule and the action already taken.</li>
             </ul>
           </section>
 
           <section className="space-y-4">
-            <h2 className={h2}>3. The four parts: what each is, what it gives you, how it differs</h2>
-            <Table head={["Part", "What it is", "What you get", "How it differs", "Runs on"]} rows={parts} />
-            <p className={p}>One line each: <strong className={strong}>MISP knows, Wazuh sees, EDR protects a host, XDR connects the dots, SOAR decides and acts.</strong> They are layers, not rivals. Remove one and the next layer has less to work with.</p>
-          </section>
-
-          <section className="space-y-4">
-            <h2 className={h2}>4. How they work together: one story</h2>
+            <h2 className={h2}>3. How they work together: one story</h2>
             <ol className="list-decimal space-y-2 pl-5 text-sm font-light leading-relaxed text-neutral-300 sm:text-base">
-              <li>MISP has a list of IPs that are known to be bad.</li>
-              <li>Every six hours (scheduled) a script rebuilds the Wazuh lists from MISP.</li>
-              <li>Kali, whose address matches a listed IP, touches the endpoint. Suricata logs it; rule 100100 matches the list and raises a level-12 alert.</li>
-              <li>The attacker then guesses SSH passwords and logs in. Several single alerts now exist, each small. The XDR rules join them: &quot;listed IP logs in&quot; (100500), &quot;brute force then success&quot; (100521), &quot;persistence after login&quot; (100510) and so on.</li>
-              <li>A correlation alert reaches Shuffle. Shuffle asks MISP. MISP says yes, so Shuffle asks the Wazuh API to run the block script on the endpoint. A minute later it releases the block. If MISP had said no, a person would be asked first.</li>
-              <li>Three small SOAR rules put &quot;blocked / waiting / released&quot; on the Wazuh dashboard so the case is visible.</li>
+              <li>MISP has a test event (&quot;LAB - IOC test&quot;) with three indicators tagged soc:block: an IP, a domain, and a SHA-256 hash.</li>
+              <li>Every six hours, misp2wazuh.sh rebuilds the Wazuh CDB lists from whatever is tagged soc:block in MISP.</li>
+              <li>kali-attacker, whose own address is one of the listed indicators, attempts SSH against linux-endpoint. Rule 100500 matches the source IP against misp-ip and raises a level-12 alert.</li>
+              <li>Active Response runs misp-block-ip.sh on linux-endpoint immediately — no human in the loop. Rule 100511 confirms the block succeeded.</li>
+              <li>Rule 100511 (part of the confirmation group 100510–100515) reaches Shuffle through a webhook. Shuffle looks the IP up in MISP again, then sends a Telegram message: host, rule, action taken.</li>
+              <li>The same chain runs for a domain query (sinkholed via the hosts file) and a known-bad file hash (evidence saved, then the file removed) — seven test cases in total, each traced on the <Link href="/projects/soc-lab-capstone" className={a}>Capstone page</Link>.</li>
             </ol>
           </section>
 
           <section className="space-y-4">
-            <h2 className={h2}>5. What to prepare</h2>
-            <p className={p}>Five VMs on one private VMware network (the lab used 192.168.136.0/24):</p>
-            <Table head={["VM", "Role", "OS", "vCPU", "RAM", "Disk"]} rows={vms} />
-            <p className={p}>About 19 GB of RAM for the four Ubuntu VMs plus Kali. MISP ran on 1.9 GB, which is small; give it more if it is slow. Shuffle needs the 4 vCPU / 8 GB class, and its OpenSearch needs <code className={code}>vm.max_map_count=262144</code>.</p>
-            <p className={p}><strong className={strong}>Versions:</strong> MISP 2.5.51, Wazuh 4.14.9 (server and agent), Suricata 8.0.8 with Emerging Threats Open rules (about 53,000 loaded), auditd, iptables, Shuffle in Docker.</p>
-            <p className={p}><strong className={strong}>Skills:</strong> basic Linux and SSH, reading a log, editing XML. Each page explains its own vocabulary (IOC, decoder, rule, CDB list, Active Response).</p>
-            <p className={p}><strong className={strong}>Time:</strong> not measured. Plan several evenings; the lab log covers about twelve days including mistakes.</p>
+            <h2 className={h2}>4. What to prepare</h2>
+            <p className={p}>Six VMs on one private VMware network (the lab uses 192.168.136.0/24):</p>
+            <Table head={["VM", "Role", "OS", "vCPU", "RAM", "Disk", "IP"]} rows={vms} />
+            <p className={p}><strong className={strong}>Versions:</strong> MISP 2.5.53, Wazuh 4.14.10 (server and agents), Suricata on linux-endpoint, Sysmon on win-endpoint, Shuffle in Docker Compose.</p>
+            <p className={p}><strong className={strong}>Skills:</strong> basic Linux and SSH, reading a log, editing a Wazuh rule file, enough Windows admin to read Event Viewer and PowerShell output. Each page explains its own vocabulary (IOC, CDB list, correlation rule, Active Response).</p>
           </section>
 
           <section className="space-y-4">
-            <h2 className={h2}>6. The order to build it</h2>
+            <h2 className={h2}>5. The order to build it</h2>
             <p className={p}>Each stage depends on the one before it, and each has a check that proves it works.</p>
             <Table head={["Stage", "Goal", "Done when"]} rows={stages} />
-            <p className={p}>Take a <strong className={strong}>VMware snapshot</strong> before risky tests: isolation and rule edits can lock you out.</p>
+            <p className={p}>Take a <strong className={strong}>VMware snapshot</strong> before risky tests: rule edits and Active Response scripts can lock you out of an endpoint.</p>
           </section>
 
           <section className="space-y-4">
-            <h2 className={h2}>7. Habits that keep the lab safe</h2>
+            <h2 className={h2}>6. Habits that keep the lab safe</h2>
             <ul className="list-disc space-y-2 pl-5 text-sm font-light leading-relaxed text-neutral-300 sm:text-base">
               <li><strong className={strong}>Private lab only.</strong> Never point these scripts at a network you do not own.</li>
-              <li><strong className={strong}>Secrets stay out of chats and pages.</strong> Keep keys in root-only files; use read-only keys where a tool only reads.</li>
-              <li><strong className={strong}>Allowlists first.</strong> Block scripts refuse the gateway and lab hosts, so a mistake cannot cut you off.</li>
-              <li><strong className={strong}>A human approves anything not clear-cut.</strong> Only an indicator MISP confirms is blocked automatically.</li>
-              <li><strong className={strong}>Harmless tests.</strong> EICAR is the test file; <code className={code}>192.0.2.x</code> addresses are for tests.</li>
+              <li><strong className={strong}>Secrets stay out of chats and pages.</strong> MISP Auth keys and the Telegram bot token live in root-only files; read-only API users are used wherever only a lookup is needed.</li>
+              <li><strong className={strong}>Allowlists first.</strong> SAFE_IPS and SAFE_DOMAINS keep the block and sinkhole scripts from ever touching the lab&apos;s own machines.</li>
+              <li><strong className={strong}>Nothing reaches Wazuh without the soc:block tag.</strong> A feed-ingested indicator is never auto-blocked just by existing in MISP.</li>
+              <li><strong className={strong}>Harmless tests.</strong> The test domain and file hash exist only for this lab; the test IP is a VM on the same private network.</li>
               <li><strong className={strong}>Check a rule before a live test</strong> with <code className={code}>wazuh-logtest</code>; it has no side effects.</li>
-              <li><strong className={strong}>Undo what you added.</strong> Remove test routes, extra IPs, test allowlist entries and spare backups when finished.</li>
             </ul>
           </section>
 
           <section className="space-y-4">
-            <h2 className={h2}>8. Numbers from the lab (checked 13 and 16 November 2026)</h2>
-            <Table head={["Item", "Value"]} rows={numbers} />
-            <p className="text-sm font-light text-neutral-400">Times in alerts.json are UTC; the dashboard shows Thai time (UTC+7).</p>
+            <h2 className={h2}>7. Numbers from the lab (re-verified 14–15 December 2026)</h2>
+            <Table head={["Item", "Value"]} rows={numbers} mono={-1} />
+            <p className="text-sm font-light text-neutral-400">Every number here is also shown, with its own screenshot, on the MISP, XDR or Capstone page it comes from.</p>
           </section>
 
           <section className="rounded-2xl border border-amber-900/50 bg-amber-950/20 p-5">
-            <h2 className="flex items-center gap-2 text-xl font-semibold text-neutral-100"><AlertTriangle size={18} className="text-amber-400" /> 9. What this lab cannot do (read before you copy it)</h2>
+            <h2 className="flex items-center gap-2 text-xl font-semibold text-neutral-100"><AlertTriangle size={18} className="text-amber-400" /> 8. What this lab cannot do (read before you copy it)</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-neutral-300">
-              <li>It is an <strong className={strong}>EDR-lite and XDR-style pipeline</strong>, not a commercial product: one Manager, one Linux endpoint, correlation by host and time.</li>
-              <li>An unknown new file is not caught by hash; only behaviour rules (programs run from /tmp, persistence changes) can catch it.</li>
-              <li><strong className={strong}>Wazuh&apos;s block timeout did not release blocks at first; the cause was found and fixed on 16 November.</strong> After the last block on 12 November no <code className="text-amber-300">UNBLOCKED</code> line appeared for 17 h 43 min, until a reboot. The scripts never answered Wazuh&apos;s <code className="text-amber-300">check_keys</code> message, so no release time was registered. With that handshake added, IP and domain blocks are released after the timeout (60 s in the tests, default 600 s). Because Shuffle also releases SOAR blocks, both systems can control one rule and the slower one logs <code className="text-amber-300">NOT BLOCKED</code>.</li>
-              <li>The Approval step in Shuffle once passed without anyone pressing a link (cause unknown), listed IPs can drop out of the list between cron runs (cause unknown), and the domain list behind rule 100300 is written into the rule file, not synced from MISP.</li>
-              <li>Blocks are lost on reboot (iptables is not persistent).</li>
-              <li>Rule 100511 was never exercised; rule 100110 can false-alert on a DHCP reply from the gateway.</li>
-              <li>SOAR has no email or chat notification and no case management. The webhook is plain HTTP with no authentication.</li>
-              <li>The endpoint is a former MISP node and still runs apache2, mariadb and redis; no web-shell detection was built.</li>
+              <li>It is a demonstration pipeline, not a commercial product: one Manager, two endpoints, a hand-published test event — the real list sizes are small (misp-ip holds 6 entries).</li>
+              <li><strong className={strong}>soc:block is a manual decision.</strong> A feed-sourced indicator is never auto-blocked unless a human (or a configured feed rule) tags it first.</li>
+              <li>Dedupe is per-rule, not per-indicator: a second, different IOC matching the same rule inside its ignore window (30–120 s) may not raise a separate alert.</li>
+              <li>A stale lock once froze wazuh-manager after a sync script restarted it without checking the restart completed; a missing folder once broke the Suricata-domain sync entirely — both are documented on the XDR page.</li>
+              <li>The earliest Windows tests blocked correctly but never reached Telegram, because the agent held misp-ar.json open when the integration tried to read it — fixed with shared read access and a retry.</li>
+              <li>No case management: a confirmed Wazuh detection is never written back to MISP as a Sighting.</li>
+              <li>SAFE_IPS and SAFE_DOMAINS are hand-maintained allowlists, not derived from the topology automatically.</li>
             </ul>
           </section>
 
           <section className="space-y-4">
-            <h2 className={h2}>10. Read next</h2>
+            <h2 className={h2}>9. Read next</h2>
             <ol className="list-decimal space-y-2 pl-5 text-sm font-light leading-relaxed text-neutral-300 sm:text-base">
-              <li><Link href="/projects/misp-threat-intel-lab" className={a}>MISP page</Link>: sharing, the IP list, detection with Suricata</li>
-              <li><Link href="/projects/wazuh-edr-lab" className={a}>EDR page</Link>: hashes, evidence, blocking, auditd, isolation</li>
-              <li><Link href="/projects/wazuh-xdr-lab" className={a}>XDR page</Link>: correlation rules and the final exercise</li>
-              <li><Link href="/projects/wazuh-soar-lab" className={a}>SOAR page</Link>: the Shuffle playbook, approval and release</li>
+              <li><Link href="/projects/misp-threat-intel-lab" className={a}>MISP page</Link>: the one organisation, the test event, and misp2wazuh.sh</li>
+              <li><Link href="/projects/wazuh-xdr-lab" className={a}>XDR page</Link>: eleven detection rules, three response scripts, one layer</li>
+              <li><Link href="/projects/wazuh-soar-lab" className={a}>SOAR page</Link>: the Shuffle playbook and the Telegram notification</li>
+              <li><Link href="/projects/soc-lab-capstone" className={a}>Capstone page</Link>: all seven test cases, traced end to end</li>
             </ol>
           </section>
 
