@@ -110,7 +110,7 @@ export function ZoomImage(props: Readonly<ImageProps>) {
         aria-label={`Enlarge image: ${props.alt}`}
         className="block w-full cursor-zoom-in"
       >
-        <Image {...props} />
+        <Image sizes="(min-width: 768px) 688px, calc(100vw - 2rem)" {...props} />
       </button>
       {open &&
         // Rendered in <body> so no transformed/clipped ancestor can shrink the overlay.

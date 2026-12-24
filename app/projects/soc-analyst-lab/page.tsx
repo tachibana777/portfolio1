@@ -443,6 +443,7 @@ export default function SocAnalystLabPage() {
                       src="/events/splunk-ssh-powershell-test.png"
                       alt="Controlled SSH brute-force simulation in terminal captured by Splunk event logs"
                       fill
+                      sizes="(min-width: 768px) 688px, 100vw"
                       className="object-contain"
                     />
                   </div>
@@ -503,6 +504,7 @@ export default function SocAnalystLabPage() {
                     src="/events/splunk-ssh-failed-search.png"
                     alt="Splunk search extracting failed password events and targeted users"
                     fill
+                    sizes="(min-width: 768px) 688px, 100vw"
                     className="object-contain"
                   />
                 </div>
@@ -551,6 +553,7 @@ export default function SocAnalystLabPage() {
                     src="/events/splunk-ssh-correlation-search.png"
                     alt="Splunk search tracking authentication outcomes (SUCCESS and FAILURE) by source IP"
                     fill
+                    sizes="(min-width: 768px) 688px, 100vw"
                     className="object-contain"
                   />
                 </div>
@@ -585,6 +588,7 @@ export default function SocAnalystLabPage() {
                   src="/events/splunk-soc-dashboard.png"
                   alt="Splunk SOC Lab Security Overview Dashboard"
                   fill
+                  sizes="(min-width: 768px) 688px, 100vw"
                   className="object-contain"
                 />
               </div>
@@ -628,6 +632,7 @@ export default function SocAnalystLabPage() {
                   src="/events/splunk-alerts-config.png"
                   alt="Splunk Alerts configuration panel"
                   fill
+                  sizes="(min-width: 768px) 688px, 100vw"
                   className="object-contain"
                 />
               </div>

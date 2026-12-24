@@ -10,6 +10,6 @@ const nextConfig: NextConfig = {
       { source: "/projects/wazuh-edr-lab", destination: "/projects/wazuh-xdr-lab", permanent: true },
     ];
   },
-  images: { formats: ["image/avif", "image/webp"] },
+  images: { formats: ["image/avif", "image/webp"], minimumCacheTTL: 2592000 },
 };
 export default nextConfig;

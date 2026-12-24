@@ -66,7 +66,7 @@ export function EventGallery({ items }: Readonly<{ items: EventItem[] }>) {
                 src={`/events/${encodeURIComponent(item.file)}`}
                 alt={item.title}
                 fill
-                sizes="(min-width: 1024px) 220px, (min-width: 640px) 330px, 100vw"
+                sizes="(min-width: 640px) 230px, 50vw"
                 className="object-cover transition duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-4 pb-3 pt-12 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
