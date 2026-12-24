@@ -1,37 +1,13 @@
-"use client";
-
-import type { MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import type { Project } from "@/lib/types";
+import { CardFrame } from "./CardFrame";
 import { ProjectTechIcon } from "./ProjectTechIcon";
 
 export function ProjectCard({ project }: Readonly<{ project: Project }>) {
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const spotlight = useMotionTemplate`radial-gradient(240px circle at ${mouseX}px ${mouseY}px, var(--spotlight-color), transparent 70%)`;
-
-  function handleMouseMove(event: MouseEvent<HTMLDivElement>) {
-    const bounds = event.currentTarget.getBoundingClientRect();
-    mouseX.set(event.clientX - bounds.left);
-    mouseY.set(event.clientY - bounds.top);
-  }
-
   return (
-    <motion.article
-      onMouseMove={handleMouseMove}
-      whileHover={{ y: -3 }}
-      transition={{ duration: 0.2 }}
-      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-dashed border-neutral-800 bg-panel p-3 transition-[border-color,box-shadow] duration-300 hover:border-neutral-600 hover:shadow-[0_12px_30px_-24px_rgba(0,0,0,0.18)] dark:hover:shadow-[0_12px_30px_-24px_rgba(255,255,255,0.25)]"
-    >
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{ background: spotlight }}
-      />
-
+    <CardFrame>
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950">
         {project.href && project.href !== "#" ? (
           <Link
@@ -139,6 +115,6 @@ export function ProjectCard({ project }: Readonly<{ project: Project }>) {
           )}
         </div>
       </div>
-    </motion.article>
+    </CardFrame>
   );
 }
