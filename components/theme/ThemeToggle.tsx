@@ -6,7 +6,11 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
 type ViewTransitionDocument = Document & {
-  startViewTransition?: (update: () => void) => { finished: Promise<void> };
+  startViewTransition?: (update: () => void) => {
+    finished: Promise<void>;
+    ready: Promise<void>;
+    updateCallbackDone: Promise<void>;
+  };
 };
 
 export function ThemeToggle() {
@@ -23,9 +27,13 @@ export function ThemeToggle() {
       return;
     }
 
-    viewTransitionDocument.startViewTransition(() => {
+    const transition = viewTransitionDocument.startViewTransition(() => {
       flushSync(() => setTheme(nextTheme));
     });
+    // Rapid toggling skips the previous transition; swallow the resulting AbortError rejections.
+    transition?.ready?.catch(() => {});
+    transition?.finished?.catch(() => {});
+    transition?.updateCallbackDone?.catch(() => {});
   }
 
   return (

@@ -22,6 +22,7 @@ const home: Dict = {
   "hhheru": "Shuffle ตรวจสอบการดำเนินการของ Wazuh Active Response ที่ยืนยันแล้วกับ MISP และรายงานผลลัพธ์จริงไปยัง Telegram — อัตโนมัติทั้งหมด ไม่มีขั้นตอนขออนุมัติ ออกแบบให้แจ้งเตือนอย่างเดียว",
   "7kye5": "เปิด Wazuh SOAR Lab: Shuffle ตอบสนองอัตโนมัติและแจ้งเตือนผ่าน Telegram",
   "ditw2l": "Wazuh เชื่อมโยง MISP intelligence เข้ากับ telemetry ของ endpoint และ network ทั้งบน Linux และ Windows แล้ว block, sinkhole หรือลบภัยคุกคามที่ยืนยันแล้วโดยอัตโนมัติ — ชั้นตรวจจับและตอบสนองชั้นเดียว ไม่ใช่สองชั้น",
+  "69wsy0": "MISP node เดียวเก็บ indicator พร้อมบริบท tag และ TLP แล้วสคริปต์จะดึงทุกอย่างที่ติด tag soc:block เข้า Wazuh ทุกหกชั่วโมง",
   "1dazlh3": "สำรวจผลงาน 8+",
   "50ednu": "ดูทั้งหมด<0/>",
   "1023ues": "2023–ปัจจุบัน",

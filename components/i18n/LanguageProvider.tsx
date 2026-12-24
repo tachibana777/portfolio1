@@ -5,6 +5,16 @@ import { applyThai, collect, restoreEnglish, type Dict, type Lang } from "@/lib/
 
 const STORAGE_KEY = "lang";
 
+// Thai visitors: start downloading the dictionary while the rest of the JS is still loading.
+let earlyDict: Promise<Dict> | null = null;
+if (typeof window !== "undefined") {
+  try {
+    if (localStorage.getItem(STORAGE_KEY) === "th") earlyDict = import("@/lib/i18n/th").then((m) => m.default);
+  } catch {
+    /* storage may be blocked */
+  }
+}
+
 type LanguageContextValue = { lang: Lang; setLang: (lang: Lang) => void };
 const LanguageContext = createContext<LanguageContextValue>({ lang: "en", setLang: () => {} });
 
@@ -56,7 +66,7 @@ export function LanguageProvider({ children }: Readonly<{ children: React.ReactN
     };
 
     (async () => {
-      if (!dictRef.current) dictRef.current = (await import("@/lib/i18n/th")).default;
+      if (!dictRef.current) dictRef.current = await (earlyDict ?? import("@/lib/i18n/th").then((m) => m.default));
       if (cancelled) return;
       observer = new MutationObserver(() => {
         cancelAnimationFrame(frame);
