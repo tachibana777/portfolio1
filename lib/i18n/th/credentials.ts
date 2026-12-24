@@ -46,6 +46,7 @@ const credentials: Dict = {
   "1tpp5hf": "technology หลักที่ใช้สร้าง web interface และ application สมัยใหม่",
   "1a6s9ya": "ภาษา, database, version control และเครื่องมือสำหรับพัฒนาบนเครื่อง local",
   aalz1e: "เครื่องมือพื้นฐานสำหรับ reconnaissance, web testing, exploitation และ analysis",
+  angwyn: "สำนักงานคณะกรรมการการรักษาความมั่นคงปลอดภัยไซเบอร์แห่งชาติ (สกมช.)",
 };
 
 // Accessible labels that are built from a certificate title: "View <title> certificate in a new tab", "Go to page <n>".

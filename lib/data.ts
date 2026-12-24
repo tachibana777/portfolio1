@@ -20,7 +20,9 @@ export const experiences: Experience[] = [
       "Built a single-organisation MISP threat-intelligence store (default organisation renamed to SOC) with two read-only API users and a hand-published test event tagged soc:block, feeding Wazuh through a script that rebuilds four CDB lists every six hours.",
       "Wrote eleven Wazuh correlation rules (100500-100509, 100516) across a Linux and a Windows endpoint that match live telemetry against those lists, wired to three Active Response scripts that block, sinkhole or remove the confirmed threat automatically on the endpoint that raised the alert - one detection-and-response layer, no separate EDR stage, no human approval step.",
       "Built a Shuffle (Docker) playbook that receives six confirmation rules (100510-100515) through a webhook, re-checks the indicator in MISP, and reports the real outcome to Telegram - notify-only, by design.",
-      "Re-verified the full chain across all seven end-to-end test cases on 14-15 December 2026: 91,490 Wazuh events and 5,177 level-12+ alerts in 30 days, 200 MISP-matched alerts, 7 of 7 cases reproduced."
+      "Re-verified the full chain across all seven end-to-end test cases on 14-15 December 2026: 91,490 Wazuh events and 5,177 level-12+ alerts in 30 days, 200 MISP-matched alerts, 7 of 7 cases reproduced.",
+      "Stood up the six-VM VMware lab behind it - a MISP node, a Wazuh manager, a Shuffle host, a Linux endpoint, a Windows endpoint and a Kali attacker VM.",
+      "Started building an attack-flow dashboard on top of the pipeline: for each attacker IP it shows which patterns were tried, which endpoint was hit and the evidence behind each alert, and flags activity that matches no known IOC (in progress - the current view runs on sample data)."
     ]
   },
   {

@@ -6,7 +6,7 @@ const home: Dict = {
   "1byxumh": "ประสบการณ์",
   ngcenz: "รางวัล",
   "217z8": "กิจกรรม",
-  "15zr47v": "ฝึกงานที่ NCSA",
+  "15zr47v": "ฝึกงานที่ สกมช. (NCSA)",
   "2fe5ah": "นักศึกษาวิศวกรรมคอมพิวเตอร์ชั้นปีสุดท้าย มีประสบการณ์จริงด้าน cybersecurity ทั้งการทดสอบ web และ API (OWASP Top 10), vulnerability assessment และการวิเคราะห์ SIEM log รวมถึง investigate incident ด้วย Splunk เข้าแข่งขัน CTF ระดับชาติอย่างต่อเนื่อง เข้าใจทั้ง attack technique และมาตรการป้องกัน กำลังมองหาโอกาสฝึกงานในตำแหน่ง Penetration Tester, SOC Analyst หรือ Information Security Intern",
   "1dmw897": "ดู Resume",
   "1dko8wg": "ดู Write-ups",
@@ -67,6 +67,13 @@ const home: Dict = {
   "9wg6hz": "เขียน write-up อย่างละเอียดสำหรับโจทย์ของ Thailand Cyber Top Talent 2026",
   "1a8rmpb": "เปิด SOC Analyst Incident Investigation Lab",
   hkq8gk: "เปิด TCTT 2026 Write-ups",
+  "1fxr8v0": "แดชบอร์ด SOC Attack Flow",
+  "1nq7rq5": "แดชบอร์ดที่สร้างเองต่อยอดบน pipeline MISP และ Wazuh ของ lab: ดูได้ว่า IP ผู้โจมตีแต่ละตัวลองรูปแบบโจมตีอะไรบ้าง ยิงไปที่ endpoint ไหน และมีหลักฐานอะไรเบื้องหลังแต่ละ alert — รวมถึงกิจกรรมที่ไม่ตรงกับ IOC ที่รู้จัก ตอนนี้เป็นเวอร์ชันแรก ภาพที่แสดงรันบนข้อมูลตัวอย่าง ขั้นต่อไปคือเชื่อมกับ alert จริงของ lab",
+  "1c5eso5": "Lab สืบสวนเหตุการณ์ของ SOC Analyst",
+  "10p9c2r": "SOC เสมือนบน Splunk Enterprise: รับ log การยืนยันตัวตนและไฟร์วอลล์ของ Ubuntu ตรวจจับ SSH brute-force และ port scan ใช้สืบสวนเหตุการณ์ และแสดงทุกอย่างบน dashboard ติดตามพร้อม alert",
+  "1c8m8t7": "ฝึกปฏิบัติด้าน offensive security: การค้นหาช่องโหว่ การสำรวจเครือข่าย (network reconnaissance) เทคนิคการโจมตี และการประเมินความปลอดภัยเชิงปฏิบัติที่เน้นผลกระทบ",
+  "171608u": "ทดสอบเจาะระบบ web และ API ตาม OWASP Top 10 ด้วย Burp Suite ควบคู่กับงาน QA เชิงฟังก์ชันและการทดสอบ regression แบบ end-to-end อัตโนมัติด้วย Playwright และ Postman",
+  "1hu52ft": "write-up โจทย์ Thailand Cyber Top Talent 2026 ครอบคลุมการโจมตี web และ reverse engineering",
 };
 
 export default home;
